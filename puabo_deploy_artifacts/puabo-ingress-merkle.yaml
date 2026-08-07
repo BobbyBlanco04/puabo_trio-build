@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: puabo-trio-ingress
+  namespace: default
+  annotations:
+    # Ingress now managed by PUABO Merkle TLS engine (no cert-manager)
+    # Keep annotations minimal; Traefik will route based on ingressClassName
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: puabo.trio
+    http:
+      paths:
+      - path: /fabric
+        pathType: Prefix
+        backend:
+          service:
+            name: fabric-addin-service
+            port:
+              number: 80
+  # TLS is intentionally absent here. When the Merkle engine creates a TLS secret
+  # named "puabo-trio-tls" the Ingress should be patched to reference it:
+  # spec:
+  #   tls:
+  #   - hosts:
+  #     - puabo.trio
+  #     secretName: puabo-trio-tls
