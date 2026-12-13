@@ -19,6 +19,16 @@ spec:
             name: fabric-addin-service
             port:
               number: 80
+  - host: puabo.trio.3vo
+    http:
+      paths:
+      - path: /fabric
+        pathType: Prefix
+        backend:
+          service:
+            name: fabric-addin-service
+            port:
+              number: 80
   # TLS is intentionally absent here. When the Merkle engine creates a TLS secret
   # named "puabo-trio-tls" the Ingress should be patched to reference it:
   # spec:

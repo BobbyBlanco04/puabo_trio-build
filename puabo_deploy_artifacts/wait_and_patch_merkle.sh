@@ -6,12 +6,14 @@
 #   ./wait_and_patch_merkle.sh      # runs for up to 600s by default
 
 set -euo pipefail
+SECONDS=0
 TIMEOUT_SECONDS=${TIMEOUT_SECONDS:-600}
 INTERVAL=${INTERVAL:-5}
 NAMESPACE=${NAMESPACE:-default}
 INGRESS_NAME=${INGRESS_NAME:-puabo-trio-ingress}
 PREFERRED_SECRET=${PREFERRED_SECRET:-puabo-trio-tls}
 TARGET_HOST=${TARGET_HOST:-puabo.trio}
+HOST_RE=${TARGET_HOST//./\\.}
 
 end=$((SECONDS + TIMEOUT_SECONDS))
 
@@ -21,14 +23,17 @@ while [ $SECONDS -lt $end ]; do
   if kubectl get secret "${PREFERRED_SECRET}" -n "${NAMESPACE}" >/dev/null 2>&1; then
     SECRET_NAME="${PREFERRED_SECRET}"
   else
-    # Find any TLS secrets and inspect their certificate for the host (if openssl present)
     SECRET_NAME=""
-    for s in $(kubectl get secrets -n "${NAMESPACE}" --field-selector type=kubernetes.io/tls -o jsonpath='{range .items[*]}{.metadata.name} {"\n"}{end}' 2>/dev/null || true); do
-      if kubectl get secret "$s" -n "${NAMESPACE}" -o jsonpath='{.data.tls\.crt}' 2>/dev/null | base64 -d 2>/dev/null | openssl x509 -noout -text 2>/dev/null | grep -qE "DNS:${TARGET_HOST}(,|\b)"; then
-        SECRET_NAME="$s"
-        break
-      fi
-    done
+    if ! command -v openssl >/dev/null 2>&1; then
+      echo "openssl not found; cannot inspect secret certificates" >&2
+    else
+      for s in $(kubectl get secrets -n "${NAMESPACE}" --field-selector type=kubernetes.io/tls -o jsonpath='{range .items[*]}{.metadata.name} {"\n"}{end}' 2>/dev/null || true); do
+        if kubectl get secret "$s" -n "${NAMESPACE}" -o jsonpath='{.data.tls\.crt}' 2>/dev/null | base64 -d 2>/dev/null | openssl x509 -noout -text 2>/dev/null | grep -qE "DNS:${HOST_RE}(,|$)"; then
+          SECRET_NAME="$s"
+          break
+        fi
+      done
+    fi
   fi
 
   if [ -n "$SECRET_NAME" ]; then

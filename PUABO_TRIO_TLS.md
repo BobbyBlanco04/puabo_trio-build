@@ -20,3 +20,7 @@ Environment variables for the watcher (optional):
 - TIMEOUT_SECONDS: seconds to wait (default 600)
 - INTERVAL: polling interval in seconds (default 5)
 - PREFERRED_SECRET: preferred secret name (default: puabo-trio-tls)
+
+Production host: `puabo.trio.3vo`. The Ingress manifest routes both `puabo.trio`
+(local) and `puabo.trio.3vo` (production). For the production URL, run the
+watcher with `TARGET_HOST=puabo.trio.3vo` so the TLS patch covers that host.
