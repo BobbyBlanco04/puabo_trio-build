@@ -1,0 +1,122 @@
+{
+  "protocol": "N3XUS-MACHINE-WEB-V22.0",
+  "ecosystem": "PUABO:TRIO-5-STACK",
+  "handshake_law": "55-45-17",
+  "economic_split": {
+    "creator": 0.8,
+    "protocol": 0.2
+  },
+  "posture": "ADDITIVE_ONLY_ZERO_STUBS",
+  "modules": [
+    {
+      "id": "N3X:DER-AGGREGATOR",
+      "layer": "layer_1_energy_vpp_dc",
+      "capability": "REAL"
+    },
+    {
+      "id": "N3X:COMPUTE-SHAPER",
+      "layer": "layer_1_energy_vpp_dc",
+      "capability": "REAL"
+    },
+    {
+      "id": "N3X:BESS-BUFFER",
+      "layer": "layer_1_energy_vpp_dc",
+      "capability": "REAL"
+    },
+    {
+      "id": "N3X:GRID-SETTLE",
+      "layer": "layer_1_energy_vpp_dc",
+      "capability": "REAL"
+    },
+    {
+      "id": "N3X:VSERVER-UPGRADE",
+      "layer": "layer_2_supercompute_vbm",
+      "capability": "SIMULATED"
+    },
+    {
+      "id": "N3X:CXL-FABRIC",
+      "layer": "layer_2_supercompute_vbm",
+      "capability": "SIMULATED"
+    },
+    {
+      "id": "N3X:PHOTONIC-BUS",
+      "layer": "layer_2_supercompute_vbm",
+      "capability": "SIMULATED"
+    },
+    {
+      "id": "N3X:GPU-SUPERGRID",
+      "layer": "layer_2_supercompute_vbm",
+      "capability": "REAL_CPU_FALLBACK"
+    },
+    {
+      "id": "N3X:EXASCALE-SCHED",
+      "layer": "layer_2_supercompute_vbm",
+      "capability": "SIMULATED"
+    },
+    {
+      "id": "N3X:ONTOLOGY-DAG",
+      "layer": "layer_3_intelligence_ontology",
+      "capability": "REAL"
+    },
+    {
+      "id": "N3X:AIP-LOCAL",
+      "layer": "layer_3_intelligence_ontology",
+      "capability": "REAL"
+    },
+    {
+      "id": "N3X:GOTHAM-SPATIAL",
+      "layer": "layer_3_intelligence_ontology",
+      "capability": "REAL"
+    },
+    {
+      "id": "N3X:APOLLO-WASM",
+      "layer": "layer_3_intelligence_ontology",
+      "capability": "REAL_VERIFY_SIMULATED_DEPLOY"
+    },
+    {
+      "id": "N3X:VAULT-IPLD",
+      "layer": "layer_4_data_mesh_gateway",
+      "capability": "REAL"
+    },
+    {
+      "id": "N3X:ZK-GATE",
+      "layer": "layer_4_data_mesh_gateway",
+      "capability": "COMMITMENT"
+    },
+    {
+      "id": "N3X:CHRONO-LOG",
+      "layer": "layer_4_data_mesh_gateway",
+      "capability": "REAL"
+    },
+    {
+      "id": "N3X:MESH-RTC",
+      "layer": "layer_4_data_mesh_gateway",
+      "capability": "REAL_LOOPBACK"
+    },
+    {
+      "id": "N3X:PULSE-K3S",
+      "layer": "layer_4_data_mesh_gateway",
+      "capability": "REAL"
+    },
+    {
+      "id": "N3X:ORBIT-SIM",
+      "layer": "layer_4_data_mesh_gateway",
+      "capability": "REAL"
+    },
+    {
+      "id": "WELL-KNOWN-N3XUS",
+      "layer": "layer_4_data_mesh_gateway",
+      "capability": "REAL"
+    },
+    {
+      "id": "PUABO:v-COS",
+      "layer": "layer_4_data_mesh_gateway",
+      "capability": "REAL"
+    },
+    {
+      "id": "N3X:AEGIS-PATCH-V3RT3X",
+      "layer": "layer_4_data_mesh_gateway",
+      "capability": "REAL"
+    }
+  ]
+}

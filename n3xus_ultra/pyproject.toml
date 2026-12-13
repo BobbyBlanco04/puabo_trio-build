@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "n3xus-ultra"
+version = "22.0.0"
+description = "N3XUS ULTRA 22-module fabric with 55-45-17 handshake, Merkle seal, QHPC contracts"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+[tool.setuptools]
+packages = ["n3xus"]
