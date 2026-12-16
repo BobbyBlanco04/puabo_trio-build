@@ -1,0 +1,260 @@
+api_version: "qhpc/v1"
+kind: "OperationInterface"
+metadata:
+  id: "n3xus-ultra"
+  name: "N3XUS ULTRA Interface"
+  version: "22.0.0"
+  component: "n3xus-ultra"
+  project: "puabo-trio-3vo"
+  owners:
+    - "n3xus"
+  source:
+    url: "https://github.com/QSCSoftwareEcosystem/QHPC-Ecosystem"
+    revision: "c1cb958d17d1997b1f2781f3425a4b533a7edfce"
+  status: "contract-valid"
+  evidence:
+    - "n3xus_ultra/n3xus/qhpc_adapter.py"
+spec:
+  operations:
+    -
+      id: "n3x-der-aggregator"
+      title: "N3X:DER-AGGREGATOR"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-compute-shaper"
+      title: "N3X:COMPUTE-SHAPER"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-bess-buffer"
+      title: "N3X:BESS-BUFFER"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-grid-settle"
+      title: "N3X:GRID-SETTLE"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-vserver-upgrade"
+      title: "N3X:VSERVER-UPGRADE"
+      description: "capability=SIMULATED"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-cxl-fabric"
+      title: "N3X:CXL-FABRIC"
+      description: "capability=SIMULATED"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-photonic-bus"
+      title: "N3X:PHOTONIC-BUS"
+      description: "capability=SIMULATED"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-gpu-supergrid"
+      title: "N3X:GPU-SUPERGRID"
+      description: "capability=REAL_CPU_FALLBACK"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-exascale-sched"
+      title: "N3X:EXASCALE-SCHED"
+      description: "capability=SIMULATED"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-ontology-dag"
+      title: "N3X:ONTOLOGY-DAG"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-aip-local"
+      title: "N3X:AIP-LOCAL"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-gotham-spatial"
+      title: "N3X:GOTHAM-SPATIAL"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-apollo-wasm"
+      title: "N3X:APOLLO-WASM"
+      description: "capability=REAL_VERIFY_SIMULATED_DEPLOY"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-vault-ipld"
+      title: "N3X:VAULT-IPLD"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-zk-gate"
+      title: "N3X:ZK-GATE"
+      description: "capability=COMMITMENT"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-chrono-log"
+      title: "N3X:CHRONO-LOG"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-mesh-rtc"
+      title: "N3X:MESH-RTC"
+      description: "capability=REAL_LOOPBACK"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-pulse-k3s"
+      title: "N3X:PULSE-K3S"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-orbit-sim"
+      title: "N3X:ORBIT-SIM"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "well-known-n3xus"
+      title: "WELL-KNOWN-N3XUS"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "puabo-v-cos"
+      title: "PUABO:v-COS"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}
+    -
+      id: "n3x-aegis-patch-v3rt3x"
+      title: "N3X:AEGIS-PATCH-V3RT3X"
+      description: "capability=REAL"
+      behavior: "deterministic"
+      inputs: {}
+      outputs:
+        results:
+          artifact_type: "qhpc.n3xus-output@1"
+          description: "outputs + 512-bit receipt"
+      parameters: {}

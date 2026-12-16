@@ -1,0 +1,1202 @@
+{
+  "capability": {
+    "api_version": "qhpc/v1",
+    "kind": "Capability",
+    "metadata": {
+      "id": "n3xus-ultra",
+      "name": "N3XUS ULTRA 22-Module Fabric",
+      "version": "22.0.0",
+      "project": "puabo-trio-3vo",
+      "owners": [
+        "n3xus"
+      ],
+      "integration": {
+        "authority": "ecosystem",
+        "maintainers": [
+          "n3xus"
+        ],
+        "project_reviewed": false,
+        "runtime_status": "declared",
+        "validation_status": "contract-valid",
+        "evidence": [
+          "n3xus_ultra/n3xus/selftest.py"
+        ]
+      },
+      "repository": {
+        "url": "https://github.com/QSCSoftwareEcosystem/QHPC-Ecosystem",
+        "revision": "c1cb958d17d1997b1f2781f3425a4b533a7edfce"
+      },
+      "visibility": "internal",
+      "maturity": "prototype"
+    },
+    "spec": {
+      "component": {
+        "name": "N3XUS ULTRA",
+        "description": "22-module PUABO:TRIO fabric with 55-45-17 handshake and Merkle seal.",
+        "license": "MIT"
+      },
+      "guidance": {
+        "use_when": [
+          "Expose PUABO:TRIO modules to QHPC workflows."
+        ],
+        "quick_start": [
+          "python3 -m n3xus.selftest"
+        ],
+        "example_workflows": [],
+        "limitations": [
+          "Hardware modules SIMULATED; GPU tier needs CUDA-Q + driver."
+        ]
+      },
+      "operations": [
+        {
+          "id": "n3x-der-aggregator",
+          "title": "N3X:DER-AGGREGATOR",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:DER-AGGREGATOR",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-compute-shaper",
+          "title": "N3X:COMPUTE-SHAPER",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:COMPUTE-SHAPER",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-bess-buffer",
+          "title": "N3X:BESS-BUFFER",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:BESS-BUFFER",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-grid-settle",
+          "title": "N3X:GRID-SETTLE",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:GRID-SETTLE",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-vserver-upgrade",
+          "title": "N3X:VSERVER-UPGRADE",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:VSERVER-UPGRADE",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-cxl-fabric",
+          "title": "N3X:CXL-FABRIC",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:CXL-FABRIC",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-photonic-bus",
+          "title": "N3X:PHOTONIC-BUS",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:PHOTONIC-BUS",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-gpu-supergrid",
+          "title": "N3X:GPU-SUPERGRID",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:GPU-SUPERGRID",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-exascale-sched",
+          "title": "N3X:EXASCALE-SCHED",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:EXASCALE-SCHED",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-ontology-dag",
+          "title": "N3X:ONTOLOGY-DAG",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:ONTOLOGY-DAG",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-aip-local",
+          "title": "N3X:AIP-LOCAL",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:AIP-LOCAL",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-gotham-spatial",
+          "title": "N3X:GOTHAM-SPATIAL",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:GOTHAM-SPATIAL",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-apollo-wasm",
+          "title": "N3X:APOLLO-WASM",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:APOLLO-WASM",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-vault-ipld",
+          "title": "N3X:VAULT-IPLD",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:VAULT-IPLD",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-zk-gate",
+          "title": "N3X:ZK-GATE",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:ZK-GATE",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-chrono-log",
+          "title": "N3X:CHRONO-LOG",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:CHRONO-LOG",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-mesh-rtc",
+          "title": "N3X:MESH-RTC",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:MESH-RTC",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-pulse-k3s",
+          "title": "N3X:PULSE-K3S",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:PULSE-K3S",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-orbit-sim",
+          "title": "N3X:ORBIT-SIM",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:ORBIT-SIM",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "well-known-n3xus",
+          "title": "WELL-KNOWN-N3XUS",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "WELL-KNOWN-N3XUS",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "puabo-v-cos",
+          "title": "PUABO:v-COS",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "PUABO:v-COS",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        },
+        {
+          "id": "n3x-aegis-patch-v3rt3x",
+          "title": "N3X:AEGIS-PATCH-V3RT3X",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1"
+            }
+          },
+          "runtime": {
+            "type": "process",
+            "reference": "n3xus.qhpc_adapter"
+          },
+          "invocation": {
+            "entrypoint": [
+              "python3",
+              "-m",
+              "n3xus.qhpc_adapter",
+              "run",
+              "N3X:AEGIS-PATCH-V3RT3X",
+              "--sample"
+            ],
+            "arguments": []
+          },
+          "resources": {
+            "cpu": 1,
+            "memory_mb": 256,
+            "walltime_seconds": 60
+          },
+          "execution_targets": [
+            "local-development",
+            "jetson-orin-nano-super",
+            "gpu-cudaq"
+          ]
+        }
+      ],
+      "documentation": {
+        "qappswiki": "n3xus_ultra/SPEC.md"
+      }
+    }
+  },
+  "interface": {
+    "api_version": "qhpc/v1",
+    "kind": "OperationInterface",
+    "metadata": {
+      "id": "n3xus-ultra",
+      "name": "N3XUS ULTRA Interface",
+      "version": "22.0.0",
+      "component": "n3xus-ultra",
+      "project": "puabo-trio-3vo",
+      "owners": [
+        "n3xus"
+      ],
+      "source": {
+        "url": "https://github.com/QSCSoftwareEcosystem/QHPC-Ecosystem",
+        "revision": "c1cb958d17d1997b1f2781f3425a4b533a7edfce"
+      },
+      "status": "contract-valid",
+      "evidence": [
+        "n3xus_ultra/n3xus/qhpc_adapter.py"
+      ]
+    },
+    "spec": {
+      "operations": [
+        {
+          "id": "n3x-der-aggregator",
+          "title": "N3X:DER-AGGREGATOR",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-compute-shaper",
+          "title": "N3X:COMPUTE-SHAPER",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-bess-buffer",
+          "title": "N3X:BESS-BUFFER",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-grid-settle",
+          "title": "N3X:GRID-SETTLE",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-vserver-upgrade",
+          "title": "N3X:VSERVER-UPGRADE",
+          "description": "capability=SIMULATED",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-cxl-fabric",
+          "title": "N3X:CXL-FABRIC",
+          "description": "capability=SIMULATED",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-photonic-bus",
+          "title": "N3X:PHOTONIC-BUS",
+          "description": "capability=SIMULATED",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-gpu-supergrid",
+          "title": "N3X:GPU-SUPERGRID",
+          "description": "capability=REAL_CPU_FALLBACK",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-exascale-sched",
+          "title": "N3X:EXASCALE-SCHED",
+          "description": "capability=SIMULATED",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-ontology-dag",
+          "title": "N3X:ONTOLOGY-DAG",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-aip-local",
+          "title": "N3X:AIP-LOCAL",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-gotham-spatial",
+          "title": "N3X:GOTHAM-SPATIAL",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-apollo-wasm",
+          "title": "N3X:APOLLO-WASM",
+          "description": "capability=REAL_VERIFY_SIMULATED_DEPLOY",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-vault-ipld",
+          "title": "N3X:VAULT-IPLD",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-zk-gate",
+          "title": "N3X:ZK-GATE",
+          "description": "capability=COMMITMENT",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-chrono-log",
+          "title": "N3X:CHRONO-LOG",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-mesh-rtc",
+          "title": "N3X:MESH-RTC",
+          "description": "capability=REAL_LOOPBACK",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-pulse-k3s",
+          "title": "N3X:PULSE-K3S",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-orbit-sim",
+          "title": "N3X:ORBIT-SIM",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "well-known-n3xus",
+          "title": "WELL-KNOWN-N3XUS",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "puabo-v-cos",
+          "title": "PUABO:v-COS",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": "n3x-aegis-patch-v3rt3x",
+          "title": "N3X:AEGIS-PATCH-V3RT3X",
+          "description": "capability=REAL",
+          "behavior": "deterministic",
+          "inputs": {},
+          "outputs": {
+            "results": {
+              "artifact_type": "qhpc.n3xus-output@1",
+              "description": "outputs + 512-bit receipt"
+            }
+          },
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  "runtime": {
+    "api_version": "qhpc/v1",
+    "kind": "ExecutionTarget",
+    "metadata": {
+      "id": "n3xus-ultra-targets",
+      "name": "N3XUS ULTRA Execution Targets",
+      "version": "22.0.0",
+      "component": "n3xus-ultra",
+      "project": "puabo-trio-3vo",
+      "owners": [
+        "n3xus"
+      ]
+    },
+    "spec": {
+      "targets": [
+        {
+          "id": "local-development",
+          "tier": "cpu",
+          "arch": "x86_64",
+          "note": "CPU fallback; real for logic modules."
+        },
+        {
+          "id": "gpu-cudaq",
+          "tier": "gpu",
+          "requires": [
+            "CUDA-Q",
+            "NVIDIA driver"
+          ],
+          "detect": "deploy/cuda/detect.py",
+          "note": "GPU tier only when driver present."
+        },
+        {
+          "id": "jetson-orin-nano-super",
+          "tier": "gpu",
+          "arch": "aarch64",
+          "install": "deploy/jetson_orin_nano_super/install.sh",
+          "note": "Target; run on device."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+api_version: "qhpc/v1"
+kind: "ExecutionTarget"
+metadata:
+  id: "n3xus-ultra-targets"
+  name: "N3XUS ULTRA Execution Targets"
+  version: "22.0.0"
+  component: "n3xus-ultra"
+  project: "puabo-trio-3vo"
+  owners:
+    - "n3xus"
+spec:
+  targets:
+    -
+      id: "local-development"
+      tier: "cpu"
+      arch: "x86_64"
+      note: "CPU fallback; real for logic modules."
+    -
+      id: "gpu-cudaq"
+      tier: "gpu"
+      requires:
+        - "CUDA-Q"
+        - "NVIDIA driver"
+      detect: "deploy/cuda/detect.py"
+      note: "GPU tier only when driver present."
+    -
+      id: "jetson-orin-nano-super"
+      tier: "gpu"
+      arch: "aarch64"
+      install: "deploy/jetson_orin_nano_super/install.sh"
+      note: "Target; run on device."
