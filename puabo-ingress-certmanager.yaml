@@ -1,3 +1,7 @@
+# WARNING (legacy): older cert-manager / Let's Encrypt path.
+# This is NOT part of the PUABO Merkle TLS engine and conflicts with
+# puabo-ingress-merkle.yaml (Traefik + Merkle-issued secret). Do not apply
+# this to the Merkle cluster; kept for reference only.
 # Example cert-manager ClusterIssuer + Ingress for puabo.trio (staging)
 # Adapt to your cluster and swap to production Let's Encrypt when validated.
 apiVersion: cert-manager.io/v1

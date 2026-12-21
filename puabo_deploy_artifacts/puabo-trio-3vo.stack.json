@@ -1,0 +1,51 @@
+{
+  "schema": "puabo-trio-3vo/stack/v1",
+  "identity": "PUABO:TRIO:3VO",
+  "expansion": "Three Vision One",
+  "slogan": "THREE. VISION. ONE ECOSYSTEM.",
+  "lineage": "PUABO:TRIO-5-STACK",
+  "same_build": true,
+  "subsystem": "20D TECHNOLOGY",
+  "protocol": "N3XUS-MACHINE-WEB-V22.0",
+  "handshake_law": "55-45-17",
+  "economic_split": {
+    "creator": 0.8,
+    "protocol": 0.2
+  },
+  "five_worlds": [
+    { "id": "vcos", "name": "PUABO:v-COS", "state": "lineage" },
+    { "id": "civ", "name": "PUABO:CIV", "state": "lineage" },
+    { "id": "myth", "name": "PUABO:MYTH:OS", "state": "lineage" },
+    { "id": "trio", "name": "PUABO:TRIO", "state": "foundation" },
+    { "id": "social", "name": "TRIO:SOCIAL", "state": "lineage" }
+  ],
+  "ultra_services": [
+    "beats-ultra", "frame-ultra", "canvas-ultra", "voice-ultra",
+    "mind-ultra", "build", "flow-ultra", "live-ultra",
+    "wealth-engine", "social-ultra", "chain-ultra",
+    "guardian-ultra", "dao-ultra"
+  ],
+  "module_fabric": {
+    "count": 22,
+    "contract": "N3XUS ULTRA 22-Module Fabric",
+    "selftest": "PASS=35 FAIL=0"
+  },
+  "cod3r": {
+    "engine": "n3x_3ddi_tensor_fabric",
+    "tensor": "20D",
+    "contract_checks": "29/29",
+    "mode": "deterministic-no-inference"
+  },
+  "production_host": "puabo.trio.3vo",
+  "tls": {
+    "manager": "PUABO Merkle-tree engine",
+    "secret": "puabo-trio-tls",
+    "acme": false
+  },
+  "preservation": {
+    "replaces": null,
+    "parallel_project": false,
+    "new_services": false,
+    "note": "Same build. Identity evolved from PUABO:TRIO-5-STACK to PUABO:TRIO:3VO."
+  }
+}
