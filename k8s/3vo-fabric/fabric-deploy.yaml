@@ -1,0 +1,253 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: fabric-token
+  namespace: n3xus-activation
+  labels:
+    app.kubernetes.io/name: n3xus-fabric-3vo
+    app.kubernetes.io/part-of: puabo-trio-3vo
+type: Opaque
+stringData:
+  N3XUS_OPENHANDS_API_TOKEN: REPLACE_ME
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n3xus-fabric-3vo
+  namespace: n3xus-activation
+  labels:
+    app.kubernetes.io/name: n3xus-fabric-3vo
+    app.kubernetes.io/part-of: puabo-trio-3vo
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: n3xus-fabric-3vo
+  template:
+    metadata:
+      labels:
+        app: n3xus-fabric-3vo
+        app.kubernetes.io/part-of: puabo-trio-3vo
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+      - name: fabric
+        image: python:3.12-alpine
+        command:
+        - python3
+        - /app/engine_fabric.py
+        args:
+        - --serve
+        - --host
+        - 127.0.0.1
+        - --port
+        - '8791'
+        env:
+        - name: PYTHONDONTWRITEBYTECODE
+          value: '1'
+        - name: PYTHONUNBUFFERED
+          value: '1'
+        ports:
+        - name: fabric
+          containerPort: 8791
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 192Mi
+        volumeMounts:
+        - name: src
+          mountPath: /app
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        readinessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - wget -q -O /dev/null -T 5 http://127.0.0.1:8791/health 2>/dev/null || python3 -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8791/health',timeout=2).status==200 else 1)" 2>/dev/null
+          timeoutSeconds: 20
+          initialDelaySeconds: 45
+          periodSeconds: 10
+          failureThreshold: 6
+        livenessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - wget -q -O /dev/null -T 5 http://127.0.0.1:8791/health 2>/dev/null || python3 -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8791/health',timeout=2).status==200 else 1)" 2>/dev/null
+          timeoutSeconds: 20
+          initialDelaySeconds: 45
+          periodSeconds: 30
+          failureThreshold: 6
+      - name: adapter
+        image: python:3.12-alpine
+        command:
+        - python3
+        - /app/adapter_server.py
+        env:
+        - name: PYTHONDONTWRITEBYTECODE
+          value: '1'
+        - name: PYTHONUNBUFFERED
+          value: '1'
+        - name: N3XUS_OPENHANDS_BIND_HOST
+          value: 127.0.0.1
+        - name: N3XUS_OPENHANDS_BIND_PORT
+          value: '8766'
+        - name: N3XUS_OPENHANDS_MODEL_ID
+          value: n3xus-virtual-fabric
+        - name: N3XUS_ENGINE_ENDPOINT
+          value: http://127.0.0.1:8791
+        - name: N3XUS_ENGINE_MODEL
+          value: n3xus-virtual-fabric
+        - name: N3XUS_ENGINE_PATH
+          value: /dispatch
+        - name: N3XUS_FABRIC_ENGINE
+          value: n3x.text.stats
+        - name: N3XUS_ENGINE_ALLOW_REMOTE
+          value: '0'
+        - name: N3XUS_OPENHANDS_API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: fabric-token
+              key: N3XUS_OPENHANDS_API_TOKEN
+        ports:
+        - name: adapter
+          containerPort: 8766
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 192Mi
+        volumeMounts:
+        - name: src
+          mountPath: /app
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        readinessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - wget -q -O /dev/null -T 5 http://127.0.0.1:8766/health 2>/dev/null || python3 -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8766/health',timeout=2).status==200 else 1)" 2>/dev/null
+          timeoutSeconds: 20
+          initialDelaySeconds: 45
+          periodSeconds: 10
+          failureThreshold: 6
+        livenessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - wget -q -O /dev/null -T 5 http://127.0.0.1:8766/health 2>/dev/null || python3 -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8766/health',timeout=2).status==200 else 1)" 2>/dev/null
+          timeoutSeconds: 20
+          initialDelaySeconds: 45
+          periodSeconds: 30
+          failureThreshold: 6
+      - name: edge
+        image: python:3.12-alpine
+        command:
+        - python3
+        - /app/fabric_edge.py
+        env:
+        - name: PYTHONDONTWRITEBYTECODE
+          value: '1'
+        - name: PYTHONUNBUFFERED
+          value: '1'
+        - name: EDGE_LISTEN_HOST
+          value: 0.0.0.0
+        - name: EDGE_LISTEN_PORT
+          value: '8080'
+        - name: EDGE_TARGET_HOST
+          value: 127.0.0.1
+        - name: EDGE_TARGET_PORT
+          value: '8766'
+        ports:
+        - name: edge
+          containerPort: 8080
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 192Mi
+        volumeMounts:
+        - name: src
+          mountPath: /app
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        readinessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - wget -q -O /dev/null -T 5 http://127.0.0.1:8080/health 2>/dev/null || python3 -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2).status==200 else 1)" 2>/dev/null
+          timeoutSeconds: 20
+          initialDelaySeconds: 45
+          periodSeconds: 10
+          failureThreshold: 6
+        livenessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - wget -q -O /dev/null -T 5 http://127.0.0.1:8080/health 2>/dev/null || python3 -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2).status==200 else 1)" 2>/dev/null
+          timeoutSeconds: 20
+          initialDelaySeconds: 45
+          periodSeconds: 30
+          failureThreshold: 6
+      volumes:
+      - name: src
+        configMap:
+          name: fabric-src
+          defaultMode: 292
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: n3xus-fabric-3vo
+  namespace: n3xus-activation
+  labels:
+    app.kubernetes.io/name: n3xus-fabric-3vo
+    app.kubernetes.io/part-of: puabo-trio-3vo
+spec:
+  selector:
+    app: n3xus-fabric-3vo
+  ports:
+  - name: http
+    port: 80
+    targetPort: edge
+    protocol: TCP
