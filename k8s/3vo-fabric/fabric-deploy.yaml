@@ -66,7 +66,7 @@ spec:
             cpu: 100m
             memory: 64Mi
           limits:
-            cpu: 500m
+            cpu: "1000m"
             memory: 192Mi
         volumeMounts:
         - name: src
@@ -74,26 +74,42 @@ spec:
           readOnly: true
         - name: tmp
           mountPath: /tmp
+        startupProbe:
+          exec:
+            command:
+            - awk
+            - -v
+            - p=2257
+            - 'NR>1 { if ($4=="0A") { split($2,a,":"); if (a[2]==p) f=1 } } END { exit(f?0:1) }'
+            - /proc/net/tcp
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 10
+          failureThreshold: 30
         readinessProbe:
           exec:
             command:
-            - sh
-            - -c
-            - wget -q -O /dev/null -T 5 http://127.0.0.1:8791/health 2>/dev/null || python3 -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8791/health',timeout=2).status==200 else 1)" 2>/dev/null
-          timeoutSeconds: 20
-          initialDelaySeconds: 45
-          periodSeconds: 10
-          failureThreshold: 6
+            - awk
+            - -v
+            - p=2257
+            - 'NR>1 { if ($4=="0A") { split($2,a,":"); if (a[2]==p) f=1 } } END { exit(f?0:1) }'
+            - /proc/net/tcp
+          initialDelaySeconds: 5
+          periodSeconds: 15
+          timeoutSeconds: 10
+          failureThreshold: 3
         livenessProbe:
           exec:
             command:
-            - sh
-            - -c
-            - wget -q -O /dev/null -T 5 http://127.0.0.1:8791/health 2>/dev/null || python3 -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8791/health',timeout=2).status==200 else 1)" 2>/dev/null
-          timeoutSeconds: 20
-          initialDelaySeconds: 45
-          periodSeconds: 30
-          failureThreshold: 6
+            - awk
+            - -v
+            - p=2257
+            - 'NR>1 { if ($4=="0A") { split($2,a,":"); if (a[2]==p) f=1 } } END { exit(f?0:1) }'
+            - /proc/net/tcp
+          initialDelaySeconds: 5
+          periodSeconds: 15
+          timeoutSeconds: 10
+          failureThreshold: 3
       - name: adapter
         image: python:3.12-alpine
         command:
@@ -139,7 +155,7 @@ spec:
             cpu: 100m
             memory: 64Mi
           limits:
-            cpu: 500m
+            cpu: "1000m"
             memory: 192Mi
         volumeMounts:
         - name: src
@@ -147,26 +163,42 @@ spec:
           readOnly: true
         - name: tmp
           mountPath: /tmp
+        startupProbe:
+          exec:
+            command:
+            - awk
+            - -v
+            - p=223E
+            - 'NR>1 { if ($4=="0A") { split($2,a,":"); if (a[2]==p) f=1 } } END { exit(f?0:1) }'
+            - /proc/net/tcp
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 10
+          failureThreshold: 30
         readinessProbe:
           exec:
             command:
-            - sh
-            - -c
-            - wget -q -O /dev/null -T 5 http://127.0.0.1:8766/health 2>/dev/null || python3 -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8766/health',timeout=2).status==200 else 1)" 2>/dev/null
-          timeoutSeconds: 20
-          initialDelaySeconds: 45
-          periodSeconds: 10
-          failureThreshold: 6
+            - awk
+            - -v
+            - p=223E
+            - 'NR>1 { if ($4=="0A") { split($2,a,":"); if (a[2]==p) f=1 } } END { exit(f?0:1) }'
+            - /proc/net/tcp
+          initialDelaySeconds: 5
+          periodSeconds: 15
+          timeoutSeconds: 10
+          failureThreshold: 3
         livenessProbe:
           exec:
             command:
-            - sh
-            - -c
-            - wget -q -O /dev/null -T 5 http://127.0.0.1:8766/health 2>/dev/null || python3 -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8766/health',timeout=2).status==200 else 1)" 2>/dev/null
-          timeoutSeconds: 20
-          initialDelaySeconds: 45
-          periodSeconds: 30
-          failureThreshold: 6
+            - awk
+            - -v
+            - p=223E
+            - 'NR>1 { if ($4=="0A") { split($2,a,":"); if (a[2]==p) f=1 } } END { exit(f?0:1) }'
+            - /proc/net/tcp
+          initialDelaySeconds: 5
+          periodSeconds: 15
+          timeoutSeconds: 10
+          failureThreshold: 3
       - name: edge
         image: python:3.12-alpine
         command:
@@ -185,6 +217,8 @@ spec:
           value: 127.0.0.1
         - name: EDGE_TARGET_PORT
           value: '8766'
+        - name: EDGE_IDLE_TIMEOUT
+          value: '5'
         ports:
         - name: edge
           containerPort: 8080
@@ -199,7 +233,7 @@ spec:
             cpu: 100m
             memory: 64Mi
           limits:
-            cpu: 500m
+            cpu: "1000m"
             memory: 192Mi
         volumeMounts:
         - name: src
@@ -207,26 +241,42 @@ spec:
           readOnly: true
         - name: tmp
           mountPath: /tmp
+        startupProbe:
+          exec:
+            command:
+            - awk
+            - -v
+            - p=1F90
+            - 'NR>1 { if ($4=="0A") { split($2,a,":"); if (a[2]==p) f=1 } } END { exit(f?0:1) }'
+            - /proc/net/tcp
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 10
+          failureThreshold: 30
         readinessProbe:
           exec:
             command:
-            - sh
-            - -c
-            - wget -q -O /dev/null -T 5 http://127.0.0.1:8080/health 2>/dev/null || python3 -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2).status==200 else 1)" 2>/dev/null
-          timeoutSeconds: 20
-          initialDelaySeconds: 45
-          periodSeconds: 10
-          failureThreshold: 6
+            - awk
+            - -v
+            - p=1F90
+            - 'NR>1 { if ($4=="0A") { split($2,a,":"); if (a[2]==p) f=1 } } END { exit(f?0:1) }'
+            - /proc/net/tcp
+          initialDelaySeconds: 5
+          periodSeconds: 15
+          timeoutSeconds: 10
+          failureThreshold: 3
         livenessProbe:
           exec:
             command:
-            - sh
-            - -c
-            - wget -q -O /dev/null -T 5 http://127.0.0.1:8080/health 2>/dev/null || python3 -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2).status==200 else 1)" 2>/dev/null
-          timeoutSeconds: 20
-          initialDelaySeconds: 45
-          periodSeconds: 30
-          failureThreshold: 6
+            - awk
+            - -v
+            - p=1F90
+            - 'NR>1 { if ($4=="0A") { split($2,a,":"); if (a[2]==p) f=1 } } END { exit(f?0:1) }'
+            - /proc/net/tcp
+          initialDelaySeconds: 5
+          periodSeconds: 15
+          timeoutSeconds: 10
+          failureThreshold: 3
       volumes:
       - name: src
         configMap:
