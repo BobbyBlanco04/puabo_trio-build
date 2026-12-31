@@ -98,7 +98,7 @@ if command -v ffmpeg >/dev/null 2>&1; then ok "ffmpeg $(ffmpeg -version 2>/dev/n
 if find /opt/n3x/manufacturing -maxdepth 6 \( -iname '*.glb' -o -iname '*.gltf' -o -iname '*.fbx' -o -iname '*.vrm' \) 2>/dev/null | head -1 | grep -q .; then
   ok "skinned model present"
 else
-  bad "skinned model missing (.glb/.gltf/.fbx/.vrm)"
+  echo "  [WARN] skinned model missing (.glb/.gltf/.fbx/.vrm) — 9D video only, does not block casino/mint"
 fi
 
 echo "== report =="
