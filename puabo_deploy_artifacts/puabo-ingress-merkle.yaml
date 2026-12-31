@@ -39,6 +39,26 @@ spec:
             name: n3xus-fabric-3vo
             port:
               number: 80
+  - host: 3vo.online
+    http:
+      paths:
+      - path: /fabric
+        pathType: Prefix
+        backend:
+          service:
+            name: n3xus-fabric-3vo
+            port:
+              number: 80
+  - host: www.3vo.online
+    http:
+      paths:
+      - path: /fabric
+        pathType: Prefix
+        backend:
+          service:
+            name: n3xus-fabric-3vo
+            port:
+              number: 80
   # TLS is added by the Merkle flow. The TLS secret MUST be in this namespace
   # (`n3xus-activation`) because a referenced TLS secret must share the Ingress
   # namespace. Once `puabo-trio-tls` exists here, patch:

@@ -6,6 +6,18 @@ confirmed in the audit sandbox except the cluster steps, which require the owner
 host and are marked **[owner host]**. Nothing here changes protected components
 (Card 7, DSWF-RWA ledger, v:M3D slots, Q-AXIS/image/WASM/crypto).
 
+## One command — deploy + expose at https://3vo.online
+
+```bash
+curl -fsSL -o ~/deploy_3vo_online.sh https://raw.githubusercontent.com/BobbyBlanco04/puabo_trio-build/main/deploy_3vo_online.sh && bash ~/deploy_3vo_online.sh
+```
+
+Syncs `main`, applies the fabric (`COD3R_20D`), applies the StripPrefix
+Middleware and the Ingress for `3vo.online`, `www.3vo.online`, `puabo.trio`,
+`puabo.trio.3vo`, removes stale endpoints (the Traefik 502 cause), binds TLS,
+and verifies in-cluster. It then prints the DNS record and the final check:
+`curl -s https://3vo.online/fabric/health`.
+
 ## What this update changes
 
 | Area | Change |
@@ -16,6 +28,9 @@ host and are marked **[owner host]**. Nothing here changes protected components
 | Docs | README probe section corrected (awk `/proc`, not wget); added `fabric_edge` hash row; RECEIPT additive addendum |
 | Ingress | F5 resolved — Option 1: Ingress moved to `n3xus-activation` → `n3xus-fabric-3vo`, plus Traefik StripPrefix middleware for `/fabric` |
 | Hygiene | `.gitignore` for `__pycache__`/`*.pyc`; `AUDIT_SYSTEMS_INVENTORY.md` added |
+| Deploy automation | `bootstrap.sh` (clone to `~`, kubectl, namespace, dry-run), `repair.sh` (hard-sync + fix wrong-namespace Ingress + re-apply), `fix_endpoints.sh` (remove stale endpoints → fixes Traefik 502), `deploy_3vo_online.sh` (one-shot deploy to `3vo.online`) |
+| Host | Ingress serves `3vo.online`, `www.3vo.online`, `puabo.trio`, `puabo.trio.3vo` on `/fabric` |
+| Council | Additive Layer 19 build-alignment sealer + chain verifier in `n3x/autonomous_council/` (does not modify layers 16/18) |
 
 Fixes are committed on `main` (see `git log --oneline`); this handoff and the
 2027-01-01 launch record ship in the same branch.
@@ -33,7 +48,9 @@ Fixes are committed on `main` (see `git log --oneline`); this handoff and the
 | Launch record (live) | `https://work-2-ejigpdholkmyyjmt.prod-runtime.all-hands.dev/LAUNCH_2027-01-01_3VO_GRAND_CASINO_3S.md` |
 | Fix bundle (live) | `https://work-2-ejigpdholkmyyjmt.prod-runtime.all-hands.dev/puabo-trio-fixes.bundle` |
 | Production ingress host | `puabo.trio.3vo` → path `/fabric` |
+| **Primary host** | `3vo.online` / `www.3vo.online` → path `/fabric` |
 | Local ingress host | `puabo.trio` → path `/fabric` |
+| One-command deploy | `curl -fsSL -o ~/deploy_3vo_online.sh https://raw.githubusercontent.com/BobbyBlanco04/puabo_trio-build/main/deploy_3vo_online.sh && bash ~/deploy_3vo_online.sh` |
 
 > The live hosts are served from this audit sandbox and stop when the session
 > ends. For a durable source, push the branch (Step 0) and use the Raw GitHub
