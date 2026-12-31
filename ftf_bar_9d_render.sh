@@ -11,6 +11,7 @@ OUT=${OUT:-/opt/n3x/manufacturing/tmp_openhands_ftf_bar_9d_render}
 MODE=${1:---preflight}
 HERE=$(cd "$(dirname "$0")" && pwd)
 say() { printf '%s\n' "$*"; }
+say "PIPELINE_VERSION=stdlib-zarr-v1"
 
 if [ "$MODE" = "--list-stack" ]; then
   say "== /opt/n3x =="
