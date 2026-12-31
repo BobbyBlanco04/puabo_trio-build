@@ -54,7 +54,7 @@ fi
 
 say "== zarr v3 (stdlib) =="
 python3 - "$HANDOFF" "$OUT" <<'PY'
-import json, sys, os, math, struct
+import json, sys, os, math, struct, shutil
 
 d = json.load(open(sys.argv[1])); out = sys.argv[2]
 src = None
@@ -96,6 +96,7 @@ if len(rows) != 3600:
     print("FAIL: trajectory has", len(rows), "rows; expected 3600"); sys.exit(6)
 
 zpath = os.path.join(out, "trajectory_9d.zarr")
+shutil.rmtree(zpath, ignore_errors=True)
 os.makedirs(zpath, exist_ok=True)
 meta = {
     "zarr_format": 3,
@@ -126,6 +127,7 @@ print("wrote", zpath)
 PY
 
 say "== manifest =="
+rm -f "$OUT/MANIFEST.sha512"
 ( cd "$OUT" && find . -type f ! -name 'MANIFEST.sha512' -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha512 )
 find "$OUT" -type f -exec chmod 0444 {} +
 say "manifest: $OUT/MANIFEST.sha512"
@@ -193,6 +195,7 @@ env["ZARR_PATH"] = os.path.join(out, "trajectory_9d.zarr")
 env["OUTPUT_PATH"] = os.path.join(out, "ftf_bar_9d_1920x1080_60fps.mp4")
 sys.exit(subprocess.run(cmd, env=env).returncode)
 PY
+  rm -f "$OUT/MANIFEST.sha512"
   ( cd "$OUT" && find . -type f ! -name 'MANIFEST.sha512' -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha512 && chmod 0444 MANIFEST.sha512 )
 fi
 
