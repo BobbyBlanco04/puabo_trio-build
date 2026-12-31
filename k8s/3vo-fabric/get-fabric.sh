@@ -8,7 +8,7 @@
 # No sudo, no docker, no /workspace path, no prior state.
 set -uo pipefail
 
-BASE="${N3XUS_BASE:-https://work-1-excdxjoaxomfkgyf.prod-runtime.all-hands.dev/3vo-fabric}"
+BASE="${N3XUS_BASE:-}"
 DEST="${N3XUS_FABRIC_DEST:-$HOME/n3xus-fabric-3vo}"
 MODE="${1:---check}"
 
@@ -18,6 +18,16 @@ say() { printf '%s\n' "$*"; }
 ok()  { printf '  [ok]   %s\n' "$*"; }
 bad() { printf '  [FAIL] %s\n' "$*"; FAILED=$((FAILED+1)); }
 FAILED=0
+
+# Fail closed: there is no meaningful default host. The manifests are served by
+# whatever runtime hosts this checkout, so the caller must name it.
+if [ -z "$BASE" ]; then
+  say "N3XUS_BASE is not set."
+  say "Point it at the URL that serves the fabric manifests, for example:"
+  say "  N3XUS_BASE=https://<host>/3vo-fabric bash get-fabric.sh --check"
+  exit 2
+fi
+BASE="${BASE%/}"
 
 say "=== fetching to $DEST ==="
 mkdir -p "$DEST" || { say "cannot create $DEST"; exit 2; }

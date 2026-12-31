@@ -36,3 +36,11 @@ spec:
   #   - hosts:
   #     - puabo.trio
   #     secretName: puabo-trio-tls
+  #
+  # Namespace note: an Ingress backend Service must live in the SAME namespace as
+  # the Ingress. This Ingress is in `default` and routes to `fabric-addin-service`
+  # in `default`. The fabric Deployment in this repo ships Service
+  # `n3xus-fabric-3vo` in namespace `n3xus-activation`, which an Ingress in
+  # `default` cannot target. Either point this at a Service that exists in
+  # `default`, or move the Ingress into `n3xus-activation` and target
+  # `n3xus-fabric-3vo`. Confirm the intended topology before applying.

@@ -59,3 +59,14 @@ The node-level numbers above come from the owner host. They are not
 reproducible in the build sandbox, which has a different kernel and no CFS
 contention. If the containers crashloop again, `nr_throttled` in
 `/sys/fs/cgroup/cpu.stat` distinguishes throttling from an application fault.
+
+## Addendum (additive) — probe implementation as shipped
+
+The incident above and its `wget` fix record the history of the fault. The
+manifest that actually ships (`fabric-deploy.yaml`) now uses an `awk` probe
+against `/proc/net/tcp`: it exits 0 when the container's own port is in the
+`LISTEN` state (`0A`). This supersedes the `wget` step, keeps the same intent
+(no interpreter fork per check), and additionally needs no network socket. The
+port hex values are fabric `2257` (8791), adapter `223E` (8766), edge `1F90`
+(8080). See `README.md#probes`.
+

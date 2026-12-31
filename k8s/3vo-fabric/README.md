@@ -36,17 +36,23 @@ token. A stored `REPLACE_ME` is treated as absent, so re-applying heals it.
 
 ## Probes
 
-Probes use BusyBox `wget` with a `python3` fallback:
+Every container uses an `awk` probe that reads `/proc/net/tcp` and exits 0 when
+its port is in the `LISTEN` state (`0A`). Nothing is forked and no socket is
+opened:
 
 ```yaml
-command: ["sh","-c","wget -q -O /dev/null -T 5 http://127.0.0.1:8791/health 2>/dev/null || python3 -c \"...\" 2>/dev/null"]
+command: ["awk","-v","p=2257",
+          'NR>1 { if ($4=="0A") { split($2,a,":"); if (a[2]==p) f=1 } } END { exit(f?0:1) }',
+          "/proc/net/tcp"]
 ```
 
-This matters. Forking a Python interpreter for every probe cost 4-21s of wall
-time on a loaded node, which exceeded every probe timeout and crashlooped all
-three containers while the servers were answering in 0.30s. `wget` probes
-complete in 0.01s. CPU requests are 100m for the same reason: at 10m/20m the
-containers were throttled in 99% of CFS periods. See `RECEIPT.md`.
+Port hex per container: fabric `2257` (8791), adapter `223E` (8766), edge
+`1F90` (8080). Probes complete in milliseconds even on a loaded node. Earlier
+`python3` probes forked an interpreter per check and cost 4-21s of wall time on
+a loaded node, which exceeded every timeout and crashlooped all three
+containers while the servers were answering in 0.30s. CPU requests are 100m for
+the same reason: at 10m/20m the containers were throttled in 99% of CFS
+periods. See `RECEIPT.md`.
 
 ## Call it
 
@@ -82,9 +88,11 @@ Byte-for-byte fidelity is verified against these SHA256 hashes:
 | `adapter_server.py` | `52908f12…c1a2` |
 | `backend_driver.py` | `cc26881d…eeed` |
 | `engine_fabric.py` | `306c5fd2…619d` |
+| `fabric_edge.py` | `38c297e8…04ad` |
 
 `engine_fabric.py` matches the hash declared in
-`addin/3vo/implementation/ADDIN_INVENTORY.json`.
+`addin/3vo/implementation/ADDIN_INVENTORY.json` (that inventory file is an
+owner-side artifact and is not vendored in this repository).
 
 ## Expected behaviour
 
