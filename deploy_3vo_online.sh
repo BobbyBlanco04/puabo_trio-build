@@ -78,7 +78,7 @@ for host in ('3vo.online','puabo.trio.3vo'):
         print(host, urllib.request.urlopen(req, timeout=5).read().decode())
     except Exception as e:
         print(host, 'ERROR', e)
-"
+" < /dev/null
 
 say "== 9. TLS certificate SANs =="
 if kubectl -n "$NS" get secret puabo-trio-tls >/dev/null 2>&1; then

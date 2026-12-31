@@ -115,7 +115,7 @@ for path in ('http://n3xus-fabric-3vo/health',):
         print(path, r.status, r.read().decode()[:200])
     except Exception as e:
         print(path, 'ERROR', e)
-" 2>&1 | sed 's/^/  /'
+" < /dev/null 2>&1 | sed 's/^/  /'
 
 say ""
 [ "$FAILED" -eq 0 ] && say "DONE. $DEP is live." || say "COMPLETED WITH $FAILED FAILURE(S)"

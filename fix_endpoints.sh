@@ -64,4 +64,4 @@ try:
     print(urllib.request.urlopen(req, timeout=5).read().decode())
 except Exception as e:
     print('ERROR', e)
-"
+" < /dev/null
