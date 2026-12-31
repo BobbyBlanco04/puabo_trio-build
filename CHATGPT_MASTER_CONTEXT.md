@@ -23,7 +23,8 @@ Decision: **GO — LIVE**
 | Ingress overlap | filtered from dashboard, fabric, explicit GREEN |
 | TLS | 3vo-online-tls + puabo-trio-tls GREEN |
 | Language policy | /opt/n3x/language_policy GREEN |
-| Casino dashboard | dashboard.puabo.trio, activate.system.puabo.trio GREEN |
+| Casino dashboard (internal) | dashboard.puabo.trio, activate.system.puabo.trio GREEN |
+| Production fabric | https://3vo.online/fabric GREEN |
 | Account service | n3xuscoin account_service.py, 127.0.0.1:8088 GREEN |
 | Twelve accounts | 12 / 12 GREEN |
 | Minting readiness | GO GREEN |
@@ -32,13 +33,19 @@ Decision: **GO — LIVE**
 
 ## 2. Live surfaces
 
+Production host: **https://3vo.online**
+
 | Surface | URL |
 |---|---|
-| Casino preview | http://dashboard.puabo.trio |
-| Activation / casino console | http://activate.system.puabo.trio |
-| Fabric health (3vo.online) | https://3vo.online/fabric/health |
-| Fabric health (puabo.trio.3vo) | https://puabo.trio.3vo/fabric/health |
-| Fabric health (puabo.trio) | https://puabo.trio/fabric/health |
+| Production fabric | https://3vo.online/fabric |
+| Production health | https://3vo.online/fabric/health |
+| Production www health | https://www.3vo.online/fabric/health |
+| Internal activation console (not production) | http://dashboard.puabo.trio |
+| Internal activation console (not production) | http://activate.system.puabo.trio |
+
+`puabo.trio` and `puabo.trio.3vo` are internal k3s hosts. They are not the
+production URL. This ingress routes only `/fabric` on `3vo.online`; the root `/`
+is owner-provided and not defined in this repo.
 
 Expected health body:
 `{"status":"ok","adapter":"n3xus-openhands","backend":"BOUND"}`

@@ -36,5 +36,6 @@ Write-Host "tests:"
 curl.exe -s -o NUL -w "dashboard.puabo.trio  HTTP %{http_code}`n" -H "Host: dashboard.puabo.trio" http://127.0.0.1/
 curl.exe -s -o NUL -w "activate.system      HTTP %{http_code}`n" -H "Host: activate.system.puabo.trio" http://127.0.0.1/
 curl.exe -s -o NUL -w "3vo.online health    HTTP %{http_code}`n" -H "Host: 3vo.online" http://127.0.0.1/fabric/health
+curl.exe -sk -o NUL -w "3vo.online HTTPS     HTTP %{http_code}`n" -H "Host: 3vo.online" https://127.0.0.1/fabric/health
 curl.exe -s -o NUL -w "puabo.trio.3vo health HTTP %{http_code}`n" -H "Host: puabo.trio.3vo" http://127.0.0.1/fabric/health
 Write-Host "done. Re-run after every WSL restart (WSL IP can change)."
