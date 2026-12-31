@@ -13,10 +13,11 @@ host and are marked **[owner host]**. Nothing here changes protected components
 | Build reproducibility | Vendored `adapter_server.py`, `backend_driver.py`, `addin/3vo/implementation/engine_fabric.py` so `gen-configmap.sh` runs and reproduces `fabric-src.yaml` byte-for-byte |
 | Fetch | `get-fabric.sh` no longer defaults to a dead host; requires `N3XUS_BASE` and fails closed |
 | Docs | README probe section corrected (awk `/proc`, not wget); added `fabric_edge` hash row; RECEIPT additive addendum |
-| Ingress | Documented `default` vs `n3xus-activation` service/namespace mismatch (F5 — needs your topology decision) |
+| Ingress | F5 resolved — Option 1: Ingress moved to `n3xus-activation` → `n3xus-fabric-3vo`, plus Traefik StripPrefix middleware for `/fabric` |
 | Hygiene | `.gitignore` for `__pycache__`/`*.pyc`; `AUDIT_SYSTEMS_INVENTORY.md` added |
 
-Local commit: `9becdff` on `main` (working tree clean).
+Fixes are committed on `main` (see `git log --oneline`); this handoff and the
+2027-01-01 launch record ship in the same branch.
 
 ## URLs
 
@@ -142,23 +143,48 @@ bash diag.sh          # per-container probe timing, proxy env, CFS throttling, l
 Expected: probe rc=0 in milliseconds; `nr_throttled/nr_periods` low (not ~99%).
 If a container crashloops, `nr_throttled` high means throttling, not app fault.
 
-## Step 6 — Ingress + TLS (Merkle) [owner host]
+## Step 6 — Ingress + TLS (Merkle) — F5 RESOLVED: Option 1 [owner host]
 
-> **F5 decision first.** The Merkle Ingress is in namespace `default` and routes
-> to `fabric-addin-service` in `default`. The fabric Service is `n3xus-fabric-3vo`
-> in `n3xus-activation`. An Ingress cannot target another namespace. Choose one:
-> - **Option 1:** put the Ingress in `n3xus-activation` and target `n3xus-fabric-3vo`.
-> - **Option 2:** create/keep a Service named `fabric-addin-service` in `default`
->   (e.g. ExternalName/Service that forwards to the fabric).
-> Do not apply until the topology is confirmed.
+Decision: **Option 1.** The Ingress moves into `n3xus-activation` and targets the
+in-repo Service `n3xus-fabric-3vo`. Rationale: a Kubernetes Ingress backend cannot
+cross namespaces, and Traefik does not reliably support ExternalName backends, so
+a `default`-namespace proxy Service (Option 2) would not be robust. Keeping
+Ingress + Service + TLS secret in one namespace is the standard, version-safe
+topology. Option 2 is recorded as rejected in the launch record
+(`LAUNCH_2027-01-01_3VO_GRAND_CASINO_3S.md`).
 
-Bind the Merkle-issued TLS secret to the Ingress (default path, after F5):
+Corrections baked into the manifests:
+- Ingress namespace `default` -> `n3xus-activation`; backend
+  `fabric-addin-service` -> `n3xus-fabric-3vo:80`.
+- Traefik does not strip the path prefix, so `fabric-strip-middleware.yaml`
+  rewrites `/fabric/*` -> `/*`. Without it, `/fabric/health` returns 404.
+- TLS secret must be in `n3xus-activation`; the watcher default `NAMESPACE` is
+  updated, and a copy-from-`default` fallback is documented in `PUABO_TRIO_TLS.md`.
+
+Apply order (validate first):
 ```bash
-chmod +x puabo_deploy_artifacts/wait_and_patch_merkle.sh
+# 1) confirm the Traefik Middleware CRD version, pick the apiVersion accordingly
+kubectl api-resources --api-group=traefik.io || kubectl api-resources --api-group=traefik.containo.us
+
+# 2) validate (server-side, applies nothing)
+kubectl apply --dry-run=server -f puabo_deploy_artifacts/fabric-strip-middleware.yaml
+kubectl apply --dry-run=server -f puabo_deploy_artifacts/puabo-ingress-merkle.yaml
+
+# 3) apply the middleware BEFORE the ingress
+kubectl apply -f puabo_deploy_artifacts/fabric-strip-middleware.yaml
+kubectl apply -f puabo_deploy_artifacts/puabo-ingress-merkle.yaml
+
+# 4) bind Merkle TLS (secret must be in n3xus-activation)
 TARGET_HOST=puabo.trio.3vo ./puabo_deploy_artifacts/wait_and_patch_merkle.sh
-# or, if the secret already exists:
-kubectl patch ingress puabo-trio-ingress -n default --type='merge' \
-  -p='{"spec":{"tls":[{"hosts":["puabo.trio.3vo"],"secretName":"puabo-trio-tls"}]}}'
+```
+
+Verify the `/fabric` route through the strip middleware:
+```bash
+curl -sk https://puabo.trio.3vo/fabric/health
+# expect: {"status":"ok","adapter":"n3xus-openhands","backend":"BOUND"}
+curl -sk -o /dev/null -w "%{http_code}\n" https://puabo.trio.3vo/fabric/v1/models \
+  -H 'X-N3XUS-Handshake: 55-45-17' -H "Authorization: Bearer $TOKEN"
+# expect: 200
 ```
 
 ## Step 7 — Acceptance checklist
@@ -176,8 +202,8 @@ kubectl patch ingress puabo-trio-ingress -n default --type='merge' \
 | 9 | wrong token | `401` | ☐ |
 | 10 | valid chat | `200`, `inference_performed: false` | ☐ |
 | 11 | direct `:8791/v1/chat/completions` | `501 not_a_language_model` | ☐ |
-| 12 | Ingress `/fabric` (after F5 + TLS) | `200` | ☐ |
-| 13 | `puabo.trio.3vo` cert served | Merkle secret bound | ☐ |
+| 12 | Ingress `/fabric/health` (Option 1 + StripPrefix + TLS) | `backend: BOUND` | ☐ |
+| 13 | `puabo.trio.3vo` cert served | Merkle secret bound in `n3xus-activation` | ☐ |
 
 ## Rollback
 
@@ -200,7 +226,7 @@ kubectl patch ingress puabo-trio-ingress -n default --type='json' -p='[{"op":"re
 ## Known open items (owner host / authorization)
 
 - Live pod and endpoint state — owner host only.
-- Ingress → Service topology (F5) — needs your decision (Step 6).
+- Ingress → Service topology (F5) — **resolved: Option 1** (Ingress in `n3xus-activation` → `n3xus-fabric-3vo`; see Step 6).
 - Merkle TLS secret `puabo-trio-tls` issuance — owner Merkle engine.
 - `/opt/n3x/language_policy` (SEALED) and `ADDIN_INVENTORY.json` — not in this repo.
 - `MINIKUBE_HOME` host path — host filesystem.

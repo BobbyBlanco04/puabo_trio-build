@@ -79,7 +79,7 @@ runtime code.
 | F2 | `k8s/3vo-fabric/README.md` "Probes" section documented `wget` probes; the shipped manifest uses `awk` `/proc/net/tcp` probes. | Medium (doc drift) | README now documents the `awk` probe and the port hex values. |
 | F3 | `RECEIPT.md` recorded the `wget` fix as current; the manifest had moved to `awk`. | Low (evidence drift) | Added an additive addendum; original incident record preserved. |
 | F4 | `get-fabric.sh` defaulted `N3XUS_BASE` to a specific, almost-certainly-dead runtime host (`work-1-excdxjoaxomfkgyf…`). A default run would fetch from a stale URL. | High (silent wrong source) | Removed the stale default; the script now fails closed and requires `N3XUS_BASE`. |
-| F5 | `puabo-ingress-merkle.yaml` routes to `fabric-addin-service` in `default`, but the fabric Service is `n3xus-fabric-3vo` in `n3xus-activation`. A Kubernetes Ingress cannot target a Service in another namespace. | Medium (routing) | Added an explicit namespace/service note. **Not auto-rewired** — needs owner confirmation of intended topology. |
+| F5 | `puabo-ingress-merkle.yaml` routed to `fabric-addin-service` in `default`, but the fabric Service is `n3xus-fabric-3vo` in `n3xus-activation`. A Kubernetes Ingress cannot target a Service in another namespace; and Traefik does not strip the `/fabric` path prefix. | Medium (routing) | **Resolved (Option 1):** Ingress moved to `n3xus-activation` → `n3xus-fabric-3vo:80`; added `fabric-strip-middleware.yaml` (Traefik StripPrefix) so `/fabric/*` reaches the adapter's root routes; TLS watcher/doc moved to `n3xus-activation`. |
 | F6 | `k8s/3vo-fabric/README.md` referenced `addin/3vo/implementation/ADDIN_INVENTORY.json`, which is not in the repo. | Low | Noted the file is an owner-side artifact not vendored here. |
 | F7 | `__pycache__/` appeared when running the sources; no `.gitignore`. | Low | Added `.gitignore` for `__pycache__/` and `*.pyc`. |
 
@@ -100,7 +100,7 @@ are `NOT_VERIFIED`, not failures of the work above.
 | Item | Why it cannot be closed here |
 |---|---|
 | Live pods / `n3xus-fabric-3vo` endpoints | No `kubectl` and no cluster in the sandbox |
-| Ingress → Service topology (F5) | Needs the live cluster and owner intent |
+| Ingress → Service topology (F5) | Resolved in manifests (Option 1); live 200 still needs the cluster |
 | Merkle TLS secret `puabo-trio-tls` issuance | Produced by the owner-host Merkle engine |
 | `/opt/n3x/language_policy` (SEALED) | Path absent; zero references in the repo |
 | `MINIKUBE_HOME=F:\.minikube` reality | Needs the host filesystem |

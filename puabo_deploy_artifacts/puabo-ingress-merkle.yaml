@@ -2,10 +2,20 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: puabo-trio-ingress
-  namespace: default
+  namespace: n3xus-activation
   annotations:
-    # Ingress now managed by PUABO Merkle TLS engine (no cert-manager)
-    # Keep annotations minimal; Traefik will route based on ingressClassName
+    # Ingress managed by the PUABO Merkle TLS engine (no cert-manager).
+    #
+    # F5 resolved (Option 1): the Ingress lives in the SAME namespace as its
+    # backend Service. A Kubernetes Ingress backend cannot cross namespaces, so
+    # this Ingress moved from `default` into `n3xus-activation` and targets the
+    # fabric Service `n3xus-fabric-3vo` (see k8s/3vo-fabric/fabric-deploy.yaml).
+    #
+    # Traefik does NOT strip the Ingress path prefix. Without a StripPrefix
+    # middleware, `/fabric/health` reaches the adapter as `/fabric/health` (404).
+    # Apply puabo_deploy_artifacts/fabric-strip-middleware.yaml first; this
+    # annotation then rewrites `/fabric/*` -> `/*` for the fabric routes.
+    traefik.ingress.kubernetes.io/router.middlewares: n3xus-activation-fabric-strip@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:
@@ -16,7 +26,7 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: fabric-addin-service
+            name: n3xus-fabric-3vo
             port:
               number: 80
   - host: puabo.trio.3vo
@@ -26,21 +36,15 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: fabric-addin-service
+            name: n3xus-fabric-3vo
             port:
               number: 80
-  # TLS is intentionally absent here. When the Merkle engine creates a TLS secret
-  # named "puabo-trio-tls" the Ingress should be patched to reference it:
+  # TLS is added by the Merkle flow. The TLS secret MUST be in this namespace
+  # (`n3xus-activation`) because a referenced TLS secret must share the Ingress
+  # namespace. Once `puabo-trio-tls` exists here, patch:
   # spec:
   #   tls:
   #   - hosts:
   #     - puabo.trio
+  #     - puabo.trio.3vo
   #     secretName: puabo-trio-tls
-  #
-  # Namespace note: an Ingress backend Service must live in the SAME namespace as
-  # the Ingress. This Ingress is in `default` and routes to `fabric-addin-service`
-  # in `default`. The fabric Deployment in this repo ships Service
-  # `n3xus-fabric-3vo` in namespace `n3xus-activation`, which an Ingress in
-  # `default` cannot target. Either point this at a Service that exists in
-  # `default`, or move the Ingress into `n3xus-activation` and target
-  # `n3xus-fabric-3vo`. Confirm the intended topology before applying.

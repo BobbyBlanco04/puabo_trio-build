@@ -1,0 +1,33 @@
+# Traefik StripPrefix middleware for the /fabric route (F5 resolution).
+#
+# Why this exists: Traefik does NOT strip the Ingress path prefix. With the
+# Ingress path `/fabric` (Prefix), a request to `puabo.trio.3vo/fabric/health`
+# reaches the fabric adapter as `/fabric/health`, which the adapter answers 404.
+# This middleware rewrites `/fabric/*` -> `/*` so the adapter sees `/health`,
+# `/v1/models`, `/v1/chat/completions`, etc.
+#
+# The Ingress references it as:
+#   traefik.ingress.kubernetes.io/router.middlewares:
+#     n3xus-activation-fabric-strip@kubernetescrd
+#
+# Pick the apiVersion that matches the cluster's Traefik:
+#   Traefik v2.10+ / v3  -> traefik.io/v1alpha1        (used below)
+#   Traefik < v2.10      -> traefik.containo.us/v1alpha1
+# Check first:
+#   kubectl api-resources --api-group=traefik.io
+#   kubectl api-resources --api-group=traefik.containo.us
+# Validate before applying:
+#   kubectl apply --dry-run=server -f fabric-strip-middleware.yaml
+#
+# Apply this BEFORE (or together with) puabo-ingress-merkle.yaml.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: fabric-strip
+  namespace: n3xus-activation
+  labels:
+    app.kubernetes.io/part-of: puabo-trio-3vo
+spec:
+  stripPrefix:
+    prefixes:
+    - /fabric
