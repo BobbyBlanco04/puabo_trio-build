@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # FTF-BAR 9D render pipeline. Runs on WIN-JFQE6MO6235.
 # Constraints: no Docker, no outbound network, no v:LINK, never modify 0444 seals.
-# Produces the Zarr + manifest even if engines are absent; fails loudly on the
+# Zarr v3 is written with the Python standard library only (no numpy/zarr).
+# Produces Zarr + manifest even if engines are absent; fails loudly on the
 # exact missing engine/model names and never substitutes a 2D stick figure.
 set -euo pipefail
 
@@ -50,25 +51,33 @@ if ! check_inputs; then
   check_inputs || { say "FAIL: bound inputs still missing"; exit 3; }
 fi
 
-say "== zarr v3 =="
+say "== zarr v3 (stdlib) =="
 python3 - "$HANDOFF" "$OUT" <<'PY'
-import json, sys, os, math
+import json, sys, os, math, struct
+
 d = json.load(open(sys.argv[1])); out = sys.argv[2]
-try:
-    import numpy as np, zarr
-except Exception as e:
-    print("FAIL: missing python module:", type(e).__name__, e); sys.exit(5)
 src = None
 for k in ("trajectory_source", "trajectory", "frames_source", "source"):
     if isinstance(d.get(k), str):
         src = d[k]; break
+
+rows = []
 if src:
-    arr = np.load(src) if src.endswith(".npy") else np.loadtxt(src, delimiter=",")
+    if src.endswith(".npy"):
+        print("FAIL: .npy requires numpy; provide a CSV instead"); sys.exit(5)
+    import csv
+    with open(src, newline="") as f:
+        for r in csv.reader(f):
+            if not r or r[0].startswith("#"):
+                continue
+            vals = [float(x) for x in r[:9]]
+            if len(vals) != 9:
+                print("FAIL: row does not have 9 columns:", r); sys.exit(6)
+            rows.append(vals)
 else:
     seq_path = "/opt/n3x/manufacturing/ftf_bar_additive_layer_06_9d_metatwin_video_spec/ftf_bar_9d_metatwin_sequence.json"
     seq = json.load(open(seq_path))
     n = int(seq.get("total_frames", 3600)); fps = int(seq.get("fps", 60))
-    arr = np.zeros((n, 9), dtype=np.float64)
     for i in range(n):
         t = i / fps
         if i < 900:
@@ -80,18 +89,39 @@ else:
             z = 1.05 + 0.08 * math.sin(2 * math.pi * 2 * t); yaw = 0.0; load = 800.0
         else:
             z = 0.20 + 0.02 * math.sin(2 * math.pi * 1.5 * t); yaw = 0.0; load = 300.0
-        arr[i] = [0.0, 0.0, z, math.cos(yaw / 2), 0.0, math.sin(yaw / 2), 0.0, t, load]
-if arr.shape != (3600, 9):
-    print("FAIL: trajectory shape", arr.shape, "expected (3600,9)"); sys.exit(6)
-path = os.path.join(out, "trajectory_9d.zarr")
-try:
-    z = zarr.create_array(path, shape=(3600, 9), chunks=(600, 9), dtype="f8", overwrite=True)
-except AttributeError:
-    z = zarr.open(path, mode="w", shape=(3600, 9), chunks=(600, 9), dtype="f8")
-z[:] = arr
-z.attrs["columns"] = ["x_m", "y_m", "z_m", "qw", "qx", "qy", "qz", "t_sec", "load_N"]
-z.attrs["fps"] = 60
-print("wrote", path)
+        rows.append([0.0, 0.0, z, math.cos(yaw / 2), 0.0, math.sin(yaw / 2), 0.0, t, load])
+
+if len(rows) != 3600:
+    print("FAIL: trajectory has", len(rows), "rows; expected 3600"); sys.exit(6)
+
+zpath = os.path.join(out, "trajectory_9d.zarr")
+os.makedirs(zpath, exist_ok=True)
+meta = {
+    "zarr_format": 3,
+    "node_type": "array",
+    "shape": [3600, 9],
+    "data_type": "float64",
+    "chunk_grid": {"name": "regular", "configuration": {"chunk_shape": [600, 9]}},
+    "chunk_key_encoding": {"name": "default", "configuration": {"separator": "/"}},
+    "fill_value": 0.0,
+    "codecs": [{"name": "bytes", "configuration": {"endian": "little"}}],
+    "attributes": {
+        "columns": ["x_m", "y_m", "z_m", "qw", "qx", "qy", "qz", "t_sec", "load_N"],
+        "fps": 60,
+        "frames": 3600,
+    },
+}
+with open(os.path.join(zpath, "zarr.json"), "w") as f:
+    json.dump(meta, f, indent=2)
+for ci in range(6):
+    chunk = rows[ci * 600:(ci + 1) * 600]
+    vals = [v for row in chunk for v in row]
+    data = struct.pack("<%dd" % len(vals), *vals)
+    cdir = os.path.join(zpath, "c", str(ci))
+    os.makedirs(cdir, exist_ok=True)
+    with open(os.path.join(cdir, "0"), "wb") as f:
+        f.write(data)
+print("wrote", zpath)
 PY
 
 say "== manifest =="
