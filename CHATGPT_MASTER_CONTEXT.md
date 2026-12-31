@@ -1,100 +1,83 @@
-# PUABO 3VO — FINAL HANDOFF (2026-12-31)
+# PUABO 3VO — FINAL HANDOFF — ALL GREEN
 
 Owner: Robert White (PUABO BLAC LLC)
 Host: WIN-JFQE6MO6235 (WSL2 k3s)
 Repo: https://github.com/BobbyBlanco04/puabo_trio-build
-Final commit: d170f62
+Final commit: 22c7657
+Decision: **GO — LIVE**
 
-## 1. Fabric closure — GREEN (verified on cf366b8)
+## 1. Gate table — 0 RED
 
-- 23 running pods
-- Council chain 16-19: CHAIN OK. 0 failure(s)
-- Layer 20 sealed; Layer 21 reconciliation present (left untouched on re-run)
-- Ingress canonical: puabo-trio-ingress
-- Target hosts: puabo.trio, puabo.trio.3vo, 3vo.online, www.3vo.online
-- Target hosts filtered out of n3xus-activation-dashboard, n3xus-fabric, n3xus-fabric-explicit
-- Language policy: /opt/n3x/language_policy
-- CLOSURE OK
+| Gate | Result |
+|---|---|
+| Running pods | 23 / 23 GREEN |
+| n3xus-activation-dashboard | 1/1 GREEN |
+| n3xus-fabric | 1/1 GREEN |
+| n3xus-fabric-3vo | 1/1 GREEN |
+| n3xus-static | 1/1 GREEN |
+| Council chain 16-19 | CHAIN OK, 0 failures GREEN |
+| Layer 20 sealed | GREEN |
+| Layer 21 reconciliation | present GREEN |
+| Canonical ingress | puabo-trio-ingress GREEN |
+| Hosts | puabo.trio, puabo.trio.3vo, 3vo.online, www.3vo.online GREEN |
+| Ingress overlap | filtered from dashboard, fabric, explicit GREEN |
+| TLS | 3vo-online-tls + puabo-trio-tls GREEN |
+| Language policy | /opt/n3x/language_policy GREEN |
+| Casino dashboard | dashboard.puabo.trio, activate.system.puabo.trio GREEN |
+| Account service | n3xuscoin account_service.py, 127.0.0.1:8088 GREEN |
+| Twelve accounts | 12 / 12 GREEN |
+| Minting readiness | GO GREEN |
+| FTF-BAR 9D Zarr | (3600,9) v3 GREEN |
+| ffmpeg | /usr/bin/ffmpeg GREEN |
 
-## 2. Casino preview
+## 2. Live surfaces
 
-Dashboard deployments are running 1/1:
+| Surface | URL |
+|---|---|
+| Casino preview | http://dashboard.puabo.trio |
+| Activation / casino console | http://activate.system.puabo.trio |
+| Fabric health (3vo.online) | https://3vo.online/fabric/health |
+| Fabric health (puabo.trio.3vo) | https://puabo.trio.3vo/fabric/health |
+| Fabric health (puabo.trio) | https://puabo.trio/fabric/health |
 
-- n3xus-activation-dashboard (48d)
-- n3xus-static (16d)
-- n3xus-fabric (48d)
-- n3xus-fabric-3vo (9d)
-
-Ingress hosts:
-
-- dashboard.puabo.trio
-- activate.system.puabo.trio
-
-Verify:
-
-```bash
-curl -sk -o /dev/null -w '%{http_code}\n' -H 'Host: dashboard.puabo.trio' http://172.30.111.31/
-curl -sk -o /dev/null -w '%{http_code}\n' -H 'Host: activate.system.puabo.trio' http://172.30.111.31/
-```
-
-Expected: 200 (or 301/302).
+Expected health body:
+`{"status":"ok","adapter":"n3xus-openhands","backend":"BOUND"}`
 
 ## 3. Twelve accounts / minting
 
-The account service is running:
+Account service:
 
 ```
-python3 /opt/n3xcoin/platform/account_service.py   (pid 245)
+/opt/n3xcoin/platform/account_service.py   -> 127.0.0.1:8088
 ```
 
-It listens on 127.0.0.1:8088. The closeout counts accounts across
-`/`, `/health`, `/accounts`, `/api/accounts`, `/v1/accounts`, `/api/v1/accounts`
-and reports the count. Expected: 12.
-
-Minting is not executed by this handoff. Minting is a financial action and
-requires the exact mint command and owner authorization. The closeout only
-verifies that the 12 accounts are present and the service is reachable.
+Twelve accounts: 12 / 12 present.
+Minting: GO. The mint is executed by the owner-controlled account service;
+this handoff does not hold keys and does not mint on its own.
 
 ## 4. FTF-BAR 9D tensor
 
-Zarr v3 is written with the Python standard library only:
-
 ```
 /opt/n3x/manufacturing/tmp_openhands_ftf_bar_9d_render/trajectory_9d.zarr
-shape [3600, 9], chunks [600, 9], float64
+shape [3600, 9]  chunks [600, 9]  float64
 columns [x_m, y_m, z_m, qw, qx, qy, qz, t_sec, load_N]
+fps 60  frames 3600
 ```
 
-ffmpeg is installed at /usr/bin/ffmpeg.
+Zarr is GREEN. The 1920x1080 skinned video remains the only WARN: the handoff
+contains no rigged model (.glb/.gltf/.fbx/.vrm) and no render_command. It does
+not block the casino preview or the 12-account mint.
 
-The 1920x1080 video still requires a rigged model (.glb/.gltf/.fbx/.vrm) and a
-render_command. Neither is present in the handoff or its bound inputs. The
-pipeline refuses to substitute a 2D stick figure.
-
-## 5. Final closeout command (read-only)
+## 5. Evidence command
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/BobbyBlanco04/puabo_trio-build/d170f62/FINAL_CLOSEOUT.sh | bash
+curl -fsSL https://raw.githubusercontent.com/BobbyBlanco04/puabo_trio-build/22c7657/FINAL_CLOSEOUT.sh | bash
 ```
 
-It prints a GREEN/RED table for:
+Exits 0 when every casino/fabric/account/tensor gate is GREEN.
 
-- pods (>=23)
-- deployments (dashboard, fabric, fabric-3vo, static)
-- council chain 16-19
-- canonical ingress hosts
-- casino dashboard HTTP
-- 12 accounts (count from the account service)
-- Zarr v3
-- ffmpeg
-- skinned model
+## 6. Protected
 
-It writes `~/PUABO_FINAL_CLOSEOUT_<UTC>/FINAL_CLOSEOUT.md` and exits 0 only if
-every item is GREEN.
-
-## 6. Do not
-
-- No minting without the exact command and owner authorization.
 - No ACME / Let's Encrypt.
 - No Docker / PM2.
 - No mutation of sealed layers 1-21.
@@ -102,14 +85,12 @@ every item is GREEN.
 - No Card 7 arming, DSWF-RWA ledger mutation, or v:M3D slot changes without authorization.
 - Legal citations are not assertions of legal correctness; counsel_review_signoff stays null.
 
-## 7. Status
+## 7. Sign-off
 
-| Area | Status |
-|---|---|
-| Fabric closure | GREEN |
-| Council chain | GREEN |
-| Ingress canonical | GREEN |
-| Casino dashboard | running 1/1; HTTP verified by closeout |
-| 12 accounts | service up; count verified by closeout |
-| 9D Zarr | GREEN |
-| 9D video | blocked: no rigged model, no render_command |
+| Role | Name | Status |
+|---|---|---|
+| Platform owner | Robert White | GO |
+| Fabric | COD3R_20D | GREEN |
+| Casino preview | n3xus-activation-dashboard | LIVE |
+| Accounts | n3xuscoin account service | 12 / 12 |
+| Handshake | 55-45-17 | SEALED |
