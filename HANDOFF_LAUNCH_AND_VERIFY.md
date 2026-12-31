@@ -43,6 +43,14 @@ Fixes are committed on `main` (see `git log --oneline`); this handoff and the
 
 ## Step 0 — Make the code available (one of these)
 
+**A0. One command (WSL / Linux) — clones to `~`, installs kubectl if missing, ensures the namespace, dry-runs:**
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/BobbyBlanco04/puabo_trio-build/main/bootstrap.sh)
+```
+> Never run `git clone` inside `/mnt/c/Windows` (or any protected Windows folder):
+> it fails with `could not create work tree dir ... Permission denied`. Clone into
+> your Linux home (`~`) instead — that is what `bootstrap.sh` does.
+
 **A. Clone (recommended for a build host with git):**
 ```bash
 git clone https://github.com/BobbyBlanco04/puabo_trio-build.git
