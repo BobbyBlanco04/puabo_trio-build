@@ -28,8 +28,8 @@ and verifies in-cluster. It then prints the DNS record and the final check:
 | Docs | README probe section corrected (awk `/proc`, not wget); added `fabric_edge` hash row; RECEIPT additive addendum |
 | Ingress | F5 resolved — Option 1: Ingress moved to `n3xus-activation` → `n3xus-fabric-3vo`, plus Traefik StripPrefix middleware for `/fabric` |
 | Hygiene | `.gitignore` for `__pycache__`/`*.pyc`; `AUDIT_SYSTEMS_INVENTORY.md` added |
-| Deploy automation | `bootstrap.sh` (clone to `~`, kubectl, namespace, dry-run), `repair.sh` (hard-sync + fix wrong-namespace Ingress + re-apply), `fix_endpoints.sh` (remove stale endpoints → fixes Traefik 502), `deploy_3vo_online.sh` (one-shot deploy to `3vo.online`) |
-| Host | Ingress serves `3vo.online`, `www.3vo.online`, `puabo.trio`, `puabo.trio.3vo` on `/fabric` |
+| Deploy automation | `bootstrap.sh`, `repair.sh`, `fix_endpoints.sh`, `deploy_3vo_online.sh` (one-shot deploy to `3vo.online`), `issue_3vo_tls.sh` (internal `3vo.online` certificate, no external CA) |
+| Host | Ingress serves `3vo.online`, `www.3vo.online`, `puabo.trio`, `puabo.trio.3vo` on `/fabric`, with an internal `3vo-online-tls` certificate |
 | Council | Additive Layer 19 build-alignment sealer + chain verifier in `n3x/autonomous_council/` (does not modify layers 16/18) |
 
 Fixes are committed on `main` (see `git log --oneline`); this handoff and the

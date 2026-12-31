@@ -61,12 +61,8 @@ else
   say "  [warn] puabo-trio-tls not found; HTTPS will not terminate until the Merkle engine issues it"
 fi
 
-say "== 7. bind TLS for all hosts =="
-if kubectl -n "$NS" get secret puabo-trio-tls >/dev/null 2>&1; then
-  kubectl -n "$NS" patch ingress "$ING" --type=merge \
-    -p '{"spec":{"tls":[{"hosts":["3vo.online","www.3vo.online","puabo.trio","puabo.trio.3vo"],"secretName":"puabo-trio-tls"}]}}' \
-    && say "  [ok] TLS bound"
-fi
+say "== 7. internal TLS for 3vo.online =="
+bash ./issue_3vo_tls.sh
 
 say "== 8. in-cluster verify (Host: 3vo.online) =="
 kubectl -n "$NS" delete pod deploy-verify --ignore-not-found >/dev/null 2>&1 || true
@@ -81,12 +77,14 @@ for host in ('3vo.online','puabo.trio.3vo'):
 " < /dev/null
 
 say "== 9. TLS certificate SANs =="
-if kubectl -n "$NS" get secret puabo-trio-tls >/dev/null 2>&1; then
-  kubectl -n "$NS" get secret puabo-trio-tls -o jsonpath='{.data.tls\.crt}' \
-    | base64 -d | openssl x509 -noout -text 2>/dev/null \
-    | grep -A1 "Subject Alternative Name" || say "  [warn] could not read cert SANs"
-  say "  (3vo.online must appear above for a warning-free HTTPS)"
-fi
+for s in 3vo-online-tls puabo-trio-tls; do
+  if kubectl -n "$NS" get secret "$s" >/dev/null 2>&1; then
+    say "  -- $s --"
+    kubectl -n "$NS" get secret "$s" -o jsonpath='{.data.tls\.crt}' \
+      | base64 -d | openssl x509 -noout -text 2>/dev/null \
+      | grep -A1 "Subject Alternative Name" | sed 's/^/  /' || say "  [warn] could not read $s SANs"
+  fi
+done
 
 say ""
 say "== status =="
@@ -94,5 +92,5 @@ kubectl -n "$NS" get ingress "$ING" -o wide 2>&1 | sed 's/^/  /'
 kubectl -n "$NS" get svc "$DEP" 2>&1 | sed 's/^/  /'
 
 say ""
-say "DNS: point 3vo.online (and www.3vo.online) at the ingress address above."
-say "Then: curl -s https://3vo.online/fabric/health"
+say "Deployment complete. 3vo.online is served by the ingress with an internal certificate."
+say "Test: curl -sk https://3vo.online/fabric/health"
