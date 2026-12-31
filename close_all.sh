@@ -51,18 +51,25 @@ else
   ok "no redundant 3vo.online ingress"
 fi
 
-say "== 4. filter duplicate exact hosts from n3xus-fabric =="
-if kubectl -n "$NS" get ingress n3xus-fabric >/dev/null 2>&1; then
-  kubectl -n "$NS" get ingress n3xus-fabric -o json | python3 -c '
+say "== 4. filter duplicate exact hosts from all non-canonical ingresses =="
+CANON=puabo-trio-ingress
+for ing in $(kubectl -n "$NS" get ingress -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'); do
+  [ "$ing" = "$CANON" ] && continue
+  kubectl -n "$NS" get ingress "$ing" -o json | python3 -c '
 import sys, json
 d = json.load(sys.stdin)
-hosts = {"puabo.trio", "puabo.trio.3vo"}
+hosts = {"puabo.trio", "puabo.trio.3vo", "3vo.online", "www.3vo.online"}
 rules = [r for r in d["spec"].get("rules", []) if r.get("host") not in hosts]
 print(json.dumps({"spec": {"rules": rules}}))
-' > "$OUT/n3xus-fabric-rules.json"
-  kubectl -n "$NS" patch ingress n3xus-fabric --type=merge --patch-file "$OUT/n3xus-fabric-rules.json" \
-    && ok "filtered puabo.trio and puabo.trio.3vo from n3xus-fabric"
-fi
+' > "$OUT/$ing-rules.json"
+  if python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d["spec"]["rules"] else 1)' "$OUT/$ing-rules.json"; then
+    kubectl -n "$NS" patch ingress "$ing" --type=merge --patch-file "$OUT/$ing-rules.json" >/dev/null \
+      && ok "filtered target hosts from $ing"
+  else
+    kubectl -n "$NS" delete ingress "$ing" --ignore-not-found >/dev/null \
+      && ok "deleted $ing (only target hosts)"
+  fi
+done
 
 say "== 5. layer 20 reconciliation =="
 bash "$D/align_layer_20.sh" || bad "align_layer_20"

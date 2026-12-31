@@ -41,6 +41,10 @@ else
 fi
 
 mkdir -p "$OUT"
+if [ -f "$OUT/layer_20_reconciliation.json" ]; then
+  say "  [ok] layer 21 reconciliation already exists (left untouched)"
+  exit 0
+fi
 now_local=$(date -Iseconds)
 now_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 python3 - "$OUT/layer_20_reconciliation.json" "$now_local" "$now_utc" \
