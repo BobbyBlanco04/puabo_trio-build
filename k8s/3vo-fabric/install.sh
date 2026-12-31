@@ -104,6 +104,7 @@ ep="$(kubectl -n "$NS" get endpoints "$DEP" -o jsonpath='{.subsets[*].addresses[
 [ -n "$ep" ] && ok "service endpoints: $ep" || bad "no endpoints behind service"
 
 say ""
+if [ "${N3XUS_SKIP_VERIFY:-0}" != "1" ]; then
 say "=== in-cluster verification ==="
 kubectl -n "$NS" run fabric-verify --rm -i --restart=Never \
   --image=python:3.12-alpine --quiet -- \
@@ -116,6 +117,7 @@ for path in ('http://n3xus-fabric-3vo/health',):
     except Exception as e:
         print(path, 'ERROR', e)
 " < /dev/null 2>&1 | sed 's/^/  /'
+fi
 
 say ""
 [ "$FAILED" -eq 0 ] && say "DONE. $DEP is live." || say "COMPLETED WITH $FAILED FAILURE(S)"
