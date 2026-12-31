@@ -52,6 +52,7 @@ import hashlib
 import json
 import math
 import operator
+import os
 import re
 import sys
 import time
@@ -278,6 +279,22 @@ def eng_code_python(p: Dict[str, Any]) -> Dict[str, Any]:
             "top_level_nodes": len(tree.body)}
 
 
+def eng_cod3r_20d(p: Dict[str, Any]) -> Dict[str, Any]:
+    """COD3R 20D — code-writing / language engine fabric.
+
+    Deterministic: reports language statistics and a Python code analysis of
+    the supplied text. It does not generate or infer prose; the fabric contract
+    keeps `inference_performed: false` for every response.
+    """
+    text = _require_text(p, "text")
+    return {
+        "engine": "COD3R_20D",
+        "tensor": "20D",
+        "language": eng_text_stats({"text": text}),
+        "code": eng_code_python({"source": text}),
+    }
+
+
 # ---------------------------------------------------------------------------
 # Engines — math
 # ---------------------------------------------------------------------------
@@ -370,6 +387,7 @@ def build_fabric() -> Fabric:
         EngineSpec("n3x.struct.json", "structure", "Validate JSON and summarise shape", eng_struct_json),
         EngineSpec("n3x.struct.table", "structure", "Parse delimited text and profile columns", eng_struct_table),
         EngineSpec("n3x.code.python", "code", "Parse Python AST and inventory symbols", eng_code_python, input_field="source"),
+        EngineSpec("COD3R_20D", "code", "COD3R 20D code-writing / language engine fabric", eng_cod3r_20d, input_field="text"),
         EngineSpec("n3x.math.expr", "math", "Evaluate arithmetic safely", eng_math_expr, input_field="expression"),
         EngineSpec("n3x.time.parse", "time", "Parse and normalise ISO-8601", eng_time_parse, input_field="timestamp"),
         EngineSpec("n3x.ledger.hashchain", "ledger", "Append-only sha256 hash chain", eng_ledger_hashchain, input_field="records"),
@@ -420,6 +438,13 @@ def selftest() -> int:
     r = f.dispatch("n3x.code.python", {"source": "import os\nclass A:\n  def f(self): pass\n"})
     check("code.python finds class", r["output"]["classes"] == ["A"], str(r["output"]))
 
+    r = f.dispatch("COD3R_20D", {"text": "def f():\n  return 1\n"})
+    check("COD3R_20D code+language",
+          r["engine"] == "COD3R_20D"
+          and r["output"]["code"]["valid"] is True
+          and r["output"]["language"]["words"] == 4,
+          str(r["output"]))
+
     r = f.dispatch("n3x.struct.json", {"text": '{"a":1,"b":[2]}'})
     check("json valid", r["output"]["valid"] is True)
 
@@ -452,7 +477,7 @@ def serve(host: str, port: int) -> None:
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
     fabric = build_fabric()
-    model = "n3xus-virtual-fabric"
+    model = os.environ.get("N3XUS_ENGINE_MODEL", "").strip() or "COD3R_20D"
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, fmt, *a):

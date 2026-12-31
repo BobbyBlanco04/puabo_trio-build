@@ -66,7 +66,7 @@ curl -s -X POST http://127.0.0.1:8080/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -H 'X-N3XUS-Handshake: 55-45-17' \
   -H "Authorization: Bearer $TOKEN" \
-  -d '{"model":"n3xus-virtual-fabric",
+  -d '{"model":"COD3R_20D",
        "messages":[{"role":"user","content":"alpha beta gamma"}]}'
 ```
 
@@ -87,12 +87,18 @@ Byte-for-byte fidelity is verified against these SHA256 hashes:
 |---|---|
 | `adapter_server.py` | `52908f12…c1a2` |
 | `backend_driver.py` | `cc26881d…eeed` |
-| `engine_fabric.py` | `306c5fd2…619d` |
+| `engine_fabric.py` | `9d94df47…bee1` |
 | `fabric_edge.py` | `38c297e8…04ad` |
 
 `engine_fabric.py` matches the hash declared in
 `addin/3vo/implementation/ADDIN_INVENTORY.json` (that inventory file is an
 owner-side artifact and is not vendored in this repository).
+
+Engine identity: the adapter is configured with
+`N3XUS_FABRIC_ENGINE=COD3R_20D`, `N3XUS_ENGINE_MODEL=COD3R_20D`, and
+`N3XUS_OPENHANDS_MODEL_ID=COD3R_20D`. `COD3R_20D` is a registered,
+deterministic engine (code-writing / language analysis) and never claims
+inference.
 
 ## Expected behaviour
 

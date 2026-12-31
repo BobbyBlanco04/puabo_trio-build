@@ -11,6 +11,7 @@ host and are marked **[owner host]**. Nothing here changes protected components
 | Area | Change |
 |---|---|
 | Build reproducibility | Vendored `adapter_server.py`, `backend_driver.py`, `addin/3vo/implementation/engine_fabric.py` so `gen-configmap.sh` runs and reproduces `fabric-src.yaml` byte-for-byte |
+| Engine | Fabric engine/model identity set to **`COD3R_20D`** (code-writing/language engine, deterministic, `inference_performed:false`) via registry + deploy env + `stack.json` |
 | Fetch | `get-fabric.sh` no longer defaults to a dead host; requires `N3XUS_BASE` and fails closed |
 | Docs | README probe section corrected (awk `/proc`, not wget); added `fabric_edge` hash row; RECEIPT additive addendum |
 | Ingress | F5 resolved — Option 1: Ingress moved to `n3xus-activation` → `n3xus-fabric-3vo`, plus Traefik StripPrefix middleware for `/fabric` |
@@ -76,7 +77,7 @@ Also confirm the vendored sources match the README hash table:
 ```bash
 sha256sum adapter_server.py backend_driver.py addin/3vo/implementation/engine_fabric.py k8s/3vo-fabric/fabric_edge.py
 ```
-Expected prefixes: `52908f12…c1a2`, `cc26881d…eeed`, `306c5fd2…619d`, `38c297e8…04ad`.
+Expected prefixes: `52908f12…c1a2`, `cc26881d…eeed`, `9d94df47…bee1`, `38c297e8…04ad`.
 
 ## Step 2 — Fetch onto the owner host (read-only check, applies nothing) [owner host]
 
@@ -128,23 +129,24 @@ curl -s http://127.0.0.1:8080/health
 # 2) missing handshake -> 451
 curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:8080/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"n3xus-virtual-fabric","messages":[{"role":"user","content":"alpha beta gamma"}]}'
+  -d '{"model":"COD3R_20D","messages":[{"role":"user","content":"alpha beta gamma"}]}'
 
 # 3) wrong token -> 401
 curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:8080/v1/chat/completions \
   -H 'X-N3XUS-Handshake: 55-45-17' -H 'Authorization: Bearer wrong' \
   -H 'Content-Type: application/json' \
-  -d '{"model":"n3xus-virtual-fabric","messages":[{"role":"user","content":"alpha beta gamma"}]}'
+  -d '{"model":"COD3R_20D","messages":[{"role":"user","content":"alpha beta gamma"}]}'
 
 # 4) valid -> 200, inference_performed=false
 curl -s -X POST http://127.0.0.1:8080/v1/chat/completions \
   -H 'X-N3XUS-Handshake: 55-45-17' -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
-  -d '{"model":"n3xus-virtual-fabric","messages":[{"role":"user","content":"alpha beta gamma"}]}' \
+  -d '{"model":"COD3R_20D","messages":[{"role":"user","content":"alpha beta gamma"}]}' \
   | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["choices"][0]["message"]["content"]);print("inference_performed:",d["inference_performed"])'
 ```
 Expected: `451`, `401`, then `200` with `inference_performed: False` and a
-deterministic stats payload (`{"chars": 16, ...}`).
+deterministic COD3R_20D payload (`"engine": "COD3R_20D"`, language stats + code
+analysis; no prose, no inference).
 
 ## Step 5 — Verify probes and diagnose if needed [owner host]
 

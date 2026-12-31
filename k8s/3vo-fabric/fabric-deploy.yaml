@@ -125,15 +125,15 @@ spec:
         - name: N3XUS_OPENHANDS_BIND_PORT
           value: '8766'
         - name: N3XUS_OPENHANDS_MODEL_ID
-          value: n3xus-virtual-fabric
+          value: COD3R_20D
         - name: N3XUS_ENGINE_ENDPOINT
           value: http://127.0.0.1:8791
         - name: N3XUS_ENGINE_MODEL
-          value: n3xus-virtual-fabric
+          value: COD3R_20D
         - name: N3XUS_ENGINE_PATH
           value: /dispatch
         - name: N3XUS_FABRIC_ENGINE
-          value: n3x.text.stats
+          value: COD3R_20D
         - name: N3XUS_ENGINE_ALLOW_REMOTE
           value: '0'
         - name: N3XUS_OPENHANDS_API_TOKEN

@@ -31,6 +31,8 @@
     "selftest": "PASS=35 FAIL=0"
   },
   "cod3r": {
+    "id": "COD3R_20D",
+    "model": "COD3R_20D",
     "engine": "n3x_3ddi_tensor_fabric",
     "tensor": "20D",
     "contract_checks": "29/29",

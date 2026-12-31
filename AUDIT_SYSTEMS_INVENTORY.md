@@ -88,7 +88,7 @@ SHA256 of the three vendored sources (matches `k8s/3vo-fabric/README.md`):
 ```
 52908f12…c1a2  adapter_server.py
 cc26881d…eeed  backend_driver.py
-306c5fd2…619d  addin/3vo/implementation/engine_fabric.py
+9d94df47…bee1  addin/3vo/implementation/engine_fabric.py
 38c297e8…04ad  k8s/3vo-fabric/fabric_edge.py
 ```
 

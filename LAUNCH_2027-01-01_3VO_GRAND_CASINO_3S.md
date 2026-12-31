@@ -16,6 +16,7 @@ this record only owns the fabric/ingress/infra slice.
 |---|---|---|
 | `n3xus-fabric-3vo` pod (edge/adapter/fabric, 3 containers) | `k8s/3vo-fabric/` | TESTED (sandbox) |
 | Build reproducibility (`gen-configmap.sh` byte-for-byte) | `k8s/3vo-fabric/` | TESTED (sandbox) |
+| **COD3R_20D** engine identity (code-writing/language, deterministic) | `engine_fabric.py`, `fabric-deploy.yaml`, `stack.json` | TESTED (sandbox) |
 | Merkle Ingress, **Option 1** (`n3xus-activation` → `n3xus-fabric-3vo`) | `puabo_deploy_artifacts/puabo-ingress-merkle.yaml` | MANIFEST READY |
 | Traefik StripPrefix middleware for `/fabric` | `puabo_deploy_artifacts/fabric-strip-middleware.yaml` | MANIFEST READY |
 | Merkle TLS binding (`puabo-trio-tls` in `n3xus-activation`) | `PUABO_TRIO_TLS.md`, `wait_and_patch_merkle.sh` | MANIFEST READY |
@@ -72,6 +73,7 @@ Two corrections ship with this decision:
 | G8 | direct `:8791/v1/chat/completions` | `501 not_a_language_model` | QA |
 | G9 | TLS cert for `puabo.trio.3vo` | Merkle secret bound in `n3xus-activation` | Infra/Security |
 | G10 | Rollback rehearsed | Step 7 completes | Infra |
+| G11 | Chat with model `COD3R_20D` | `200`, `inference_performed:false` | QA |
 
 Any gate not GO at T-0 → hold the fabric slice (it is independent of casino
 tracks; a fabric hold does not block unrelated owner-approved components).
