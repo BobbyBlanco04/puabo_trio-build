@@ -16,6 +16,10 @@ NS="n3xus-activation"
 say() { printf '%s\n' "$*"; }
 
 say "== destination: $DEST =="
+if [ -e "$DEST" ] && [ ! -d "$DEST/.git" ]; then
+  say "$DEST exists but is not a git checkout. Remove it or set N3XUS_DEST to another path."
+  exit 2
+fi
 mkdir -p "$(dirname "$DEST")" || { say "cannot create parent of $DEST"; exit 2; }
 if [ -d "$DEST/.git" ]; then
   say "== updating existing checkout =="
