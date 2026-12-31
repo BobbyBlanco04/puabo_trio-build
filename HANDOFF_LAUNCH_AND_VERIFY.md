@@ -48,15 +48,11 @@ Fixes are committed on `main` (see `git log --oneline`); this handoff and the
 git clone https://github.com/BobbyBlanco04/puabo_trio-build.git
 cd puabo_trio-build
 ```
-> The fixes are committed on `main` but **not yet pushed** — the sandbox's token
-> is read-only (GitHub 403). Publish from a checkout with write access:
-> `git push origin main` (or `git push -u origin main`).
+> All fixes are pushed to `origin/main` (head `bc3ffd9`). Clone and go.
 
-**A2. If you have the sandbox checkout but no write token:** the commits already
-exist locally. Run `git push origin main` from `/workspace/project/puabo_trio-build`
-after configuring a write-capable credential. A portable bundle is also available:
+**A2. Offline / no git:** a portable bundle is also available:
 ```bash
-git clone puabo-trio-fixes.bundle puabo_trio-build   # or: git fetch <url>/puabo-trio-fixes.bundle main
+git clone puabo-trio-fixes.bundle puabo_trio-build
 ```
 
 **B. No git / no prior state (owner host):** use Step 2 with the live base URL.
