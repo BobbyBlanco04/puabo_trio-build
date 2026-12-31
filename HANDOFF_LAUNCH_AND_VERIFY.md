@@ -24,16 +24,19 @@ Fixes are committed on `main` (see `git log --oneline`); this handoff and the
 | Purpose | URL |
 |---|---|
 | Repository (GitHub) | https://github.com/BobbyBlanco04/puabo_trio-build |
-| Commit page (after push) | https://github.com/BobbyBlanco04/puabo_trio-build/commit/9becdff |
+| Commit page (after push) | https://github.com/BobbyBlanco04/puabo_trio-build/commits/main |
 | Raw manifest base (after push) | `https://raw.githubusercontent.com/BobbyBlanco04/puabo_trio-build/main/k8s/3vo-fabric` |
 | **Live manifest base (serving now)** | `https://work-1-ejigpdholkmyyjmt.prod-runtime.all-hands.dev` |
-| Alternate runtime host | `https://work-2-ejigpdholkmyyjmt.prod-runtime.all-hands.dev` (port 12001 — not serving manifests) |
+| **Live docs base (serving now)** | `https://work-2-ejigpdholkmyyjmt.prod-runtime.all-hands.dev` |
+| Handoff (live) | `https://work-2-ejigpdholkmyyjmt.prod-runtime.all-hands.dev/HANDOFF_LAUNCH_AND_VERIFY.md` |
+| Launch record (live) | `https://work-2-ejigpdholkmyyjmt.prod-runtime.all-hands.dev/LAUNCH_2027-01-01_3VO_GRAND_CASINO_3S.md` |
+| Fix bundle (live) | `https://work-2-ejigpdholkmyyjmt.prod-runtime.all-hands.dev/puabo-trio-fixes.bundle` |
 | Production ingress host | `puabo.trio.3vo` → path `/fabric` |
 | Local ingress host | `puabo.trio` → path `/fabric` |
 
-> The "Live manifest base" is served from this audit sandbox and stops when the
-> session ends. For a durable source, push the commit (Step 0) and use the Raw
-> GitHub base, or `git clone`.
+> The live hosts are served from this audit sandbox and stop when the session
+> ends. For a durable source, push the branch (Step 0) and use the Raw GitHub
+> base, or `git clone`.
 
 ---
 
@@ -44,8 +47,16 @@ Fixes are committed on `main` (see `git log --oneline`); this handoff and the
 git clone https://github.com/BobbyBlanco04/puabo_trio-build.git
 cd puabo_trio-build
 ```
-> The fixes are in local commit `9becdff`. They are **not pushed yet**. To publish:
-> `git push origin main`. (Ask the operator to run it, or the audit agent can on request.)
+> The fixes are committed on `main` but **not yet pushed** — the sandbox's token
+> is read-only (GitHub 403). Publish from a checkout with write access:
+> `git push origin main` (or `git push -u origin main`).
+
+**A2. If you have the sandbox checkout but no write token:** the commits already
+exist locally. Run `git push origin main` from `/workspace/project/puabo_trio-build`
+after configuring a write-capable credential. A portable bundle is also available:
+```bash
+git clone puabo-trio-fixes.bundle puabo_trio-build   # or: git fetch <url>/puabo-trio-fixes.bundle main
+```
 
 **B. No git / no prior state (owner host):** use Step 2 with the live base URL.
 

@@ -56,6 +56,7 @@ Two corrections ship with this decision:
 | Fabric health (prod) | `https://puabo.trio.3vo/fabric/health` |
 | Fabric chat (prod) | `https://puabo.trio.3vo/fabric/v1/chat/completions` |
 | Manifest base (live, sandbox) | `https://work-1-ejigpdholkmyyjmt.prod-runtime.all-hands.dev` |
+| Docs base (live, sandbox) | `https://work-2-ejigpdholkmyyjmt.prod-runtime.all-hands.dev` |
 
 ## 4. Go / No-Go gates (all must be GO at T-0)
 
