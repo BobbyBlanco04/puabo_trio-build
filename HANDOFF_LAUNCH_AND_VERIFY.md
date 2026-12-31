@@ -48,7 +48,7 @@ Fixes are committed on `main` (see `git log --oneline`); this handoff and the
 git clone https://github.com/BobbyBlanco04/puabo_trio-build.git
 cd puabo_trio-build
 ```
-> All fixes are pushed to `origin/main` (head `bc3ffd9`). Clone and go.
+> All fixes are pushed to `origin/main`. Clone and go.
 
 **A2. Offline / no git:** a portable bundle is also available:
 ```bash
