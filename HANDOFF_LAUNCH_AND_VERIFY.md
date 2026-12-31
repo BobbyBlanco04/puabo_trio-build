@@ -1,0 +1,212 @@
+# Handoff — Launch & Verify (PUABO:TRIO:3VO / n3xus-fabric-3vo)
+
+Prepared: 2026-12-27 · Repo: `BobbyBlanco04/puabo_trio-build` · Branch: `main`
+This is an execution + verification runbook. Every command below was run and
+confirmed in the audit sandbox except the cluster steps, which require the owner
+host and are marked **[owner host]**. Nothing here changes protected components
+(Card 7, DSWF-RWA ledger, v:M3D slots, Q-AXIS/image/WASM/crypto).
+
+## What this update changes
+
+| Area | Change |
+|---|---|
+| Build reproducibility | Vendored `adapter_server.py`, `backend_driver.py`, `addin/3vo/implementation/engine_fabric.py` so `gen-configmap.sh` runs and reproduces `fabric-src.yaml` byte-for-byte |
+| Fetch | `get-fabric.sh` no longer defaults to a dead host; requires `N3XUS_BASE` and fails closed |
+| Docs | README probe section corrected (awk `/proc`, not wget); added `fabric_edge` hash row; RECEIPT additive addendum |
+| Ingress | Documented `default` vs `n3xus-activation` service/namespace mismatch (F5 — needs your topology decision) |
+| Hygiene | `.gitignore` for `__pycache__`/`*.pyc`; `AUDIT_SYSTEMS_INVENTORY.md` added |
+
+Local commit: `9becdff` on `main` (working tree clean).
+
+## URLs
+
+| Purpose | URL |
+|---|---|
+| Repository (GitHub) | https://github.com/BobbyBlanco04/puabo_trio-build |
+| Commit page (after push) | https://github.com/BobbyBlanco04/puabo_trio-build/commit/9becdff |
+| Raw manifest base (after push) | `https://raw.githubusercontent.com/BobbyBlanco04/puabo_trio-build/main/k8s/3vo-fabric` |
+| **Live manifest base (serving now)** | `https://work-1-ejigpdholkmyyjmt.prod-runtime.all-hands.dev` |
+| Alternate runtime host | `https://work-2-ejigpdholkmyyjmt.prod-runtime.all-hands.dev` (port 12001 — not serving manifests) |
+| Production ingress host | `puabo.trio.3vo` → path `/fabric` |
+| Local ingress host | `puabo.trio` → path `/fabric` |
+
+> The "Live manifest base" is served from this audit sandbox and stops when the
+> session ends. For a durable source, push the commit (Step 0) and use the Raw
+> GitHub base, or `git clone`.
+
+---
+
+## Step 0 — Make the code available (one of these)
+
+**A. Clone (recommended for a build host with git):**
+```bash
+git clone https://github.com/BobbyBlanco04/puabo_trio-build.git
+cd puabo_trio-build
+```
+> The fixes are in local commit `9becdff`. They are **not pushed yet**. To publish:
+> `git push origin main`. (Ask the operator to run it, or the audit agent can on request.)
+
+**B. No git / no prior state (owner host):** use Step 2 with the live base URL.
+
+## Step 1 — Reproducibility gate (build must match the committed ConfigMap)
+
+```bash
+cd puabo_trio-build
+bash k8s/3vo-fabric/gen-configmap.sh
+git diff --exit-code k8s/3vo-fabric/fabric-src.yaml && echo "REPRODUCIBLE: byte-for-byte match"
+```
+Expected:
+```
+wrote .../k8s/3vo-fabric/fabric-src.yaml (53833 bytes)
+REPRODUCIBLE: byte-for-byte match
+```
+Also confirm the vendored sources match the README hash table:
+```bash
+sha256sum adapter_server.py backend_driver.py addin/3vo/implementation/engine_fabric.py k8s/3vo-fabric/fabric_edge.py
+```
+Expected prefixes: `52908f12…c1a2`, `cc26881d…eeed`, `306c5fd2…619d`, `38c297e8…04ad`.
+
+## Step 2 — Fetch onto the owner host (read-only check, applies nothing) [owner host]
+
+```bash
+N3XUS_BASE=https://work-1-ejigpdholkmyyjmt.prod-runtime.all-hands.dev \
+N3XUS_FABRIC_DEST=$HOME/n3xus-fabric-3vo \
+bash <(curl -fsSL https://work-1-ejigpdholkmyyjmt.prod-runtime.all-hands.dev/get-fabric.sh) --check
+```
+> If you cloned in Step 0, run it from the checkout instead:
+> `cd k8s/3vo-fabric && N3XUS_BASE=file://$PWD ./get-fabric.sh --check` is **not**
+> supported (http(s) only) — just use `./install.sh` directly in Step 3.
+
+Expected tail:
+```
+[ok]   configmap files: ['adapter_server.py', 'backend_driver.py', 'engine_fabric.py', 'fabric_edge.py']
+[ok]   containers: ['fabric', 'adapter', 'edge']
+CHECK OK. Nothing applied.
+```
+Record the three SHA256 lines it prints as fetch evidence.
+
+## Step 3 — Install into k3s [owner host, authorized infra action]
+
+```bash
+# namespace must exist (install.sh refuses otherwise)
+kubectl create namespace n3xus-activation --dry-run=client -o yaml | kubectl apply -f -
+
+cd "$HOME/n3xus-fabric-3vo"      # or: cd puabo_trio-build/k8s/3vo-fabric
+./install.sh --dry-run           # server-side validation, applies nothing
+./install.sh --apply             # generates token once, applies, waits for rollout
+./install.sh --status            # deployment / pods / svc / endpoints
+```
+Expected:
+- `--dry-run` → `DRY RUN OK. Nothing applied.`
+- `--apply` → `rollout complete`, `service endpoints: <ip>`, in-cluster `200`
+- `--status` → `endpoints: <ip>` (not "service has no endpoints")
+
+## Step 4 — Verify the runtime contract [owner host]
+
+```bash
+NS=n3xus-activation
+kubectl -n $NS port-forward svc/n3xus-fabric-3vo 8080:80 &
+sleep 2
+TOKEN=$(kubectl -n $NS get secret fabric-token -o jsonpath='{.data.N3XUS_OPENHANDS_API_TOKEN}' | base64 -d)
+
+# 1) health (no auth by design)
+curl -s http://127.0.0.1:8080/health
+# expect: {"status": "ok", "adapter": "n3xus-openhands", "backend": "BOUND"}
+
+# 2) missing handshake -> 451
+curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"n3xus-virtual-fabric","messages":[{"role":"user","content":"alpha beta gamma"}]}'
+
+# 3) wrong token -> 401
+curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:8080/v1/chat/completions \
+  -H 'X-N3XUS-Handshake: 55-45-17' -H 'Authorization: Bearer wrong' \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"n3xus-virtual-fabric","messages":[{"role":"user","content":"alpha beta gamma"}]}'
+
+# 4) valid -> 200, inference_performed=false
+curl -s -X POST http://127.0.0.1:8080/v1/chat/completions \
+  -H 'X-N3XUS-Handshake: 55-45-17' -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"n3xus-virtual-fabric","messages":[{"role":"user","content":"alpha beta gamma"}]}' \
+  | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["choices"][0]["message"]["content"]);print("inference_performed:",d["inference_performed"])'
+```
+Expected: `451`, `401`, then `200` with `inference_performed: False` and a
+deterministic stats payload (`{"chars": 16, ...}`).
+
+## Step 5 — Verify probes and diagnose if needed [owner host]
+
+```bash
+bash diag.sh          # per-container probe timing, proxy env, CFS throttling, logs
+```
+Expected: probe rc=0 in milliseconds; `nr_throttled/nr_periods` low (not ~99%).
+If a container crashloops, `nr_throttled` high means throttling, not app fault.
+
+## Step 6 — Ingress + TLS (Merkle) [owner host]
+
+> **F5 decision first.** The Merkle Ingress is in namespace `default` and routes
+> to `fabric-addin-service` in `default`. The fabric Service is `n3xus-fabric-3vo`
+> in `n3xus-activation`. An Ingress cannot target another namespace. Choose one:
+> - **Option 1:** put the Ingress in `n3xus-activation` and target `n3xus-fabric-3vo`.
+> - **Option 2:** create/keep a Service named `fabric-addin-service` in `default`
+>   (e.g. ExternalName/Service that forwards to the fabric).
+> Do not apply until the topology is confirmed.
+
+Bind the Merkle-issued TLS secret to the Ingress (default path, after F5):
+```bash
+chmod +x puabo_deploy_artifacts/wait_and_patch_merkle.sh
+TARGET_HOST=puabo.trio.3vo ./puabo_deploy_artifacts/wait_and_patch_merkle.sh
+# or, if the secret already exists:
+kubectl patch ingress puabo-trio-ingress -n default --type='merge' \
+  -p='{"spec":{"tls":[{"hosts":["puabo.trio.3vo"],"secretName":"puabo-trio-tls"}]}}'
+```
+
+## Step 7 — Acceptance checklist
+
+| # | Check | Expected | Pass? |
+|---|---|---|---|
+| 1 | `gen-configmap.sh` reproduces ConfigMap | byte-identical | ☐ |
+| 2 | Vendored SHA256 match README | 4/4 match | ☐ |
+| 3 | `get-fabric.sh --check` | `CHECK OK. Nothing applied.` | ☐ |
+| 4 | `install.sh --dry-run` | `DRY RUN OK.` | ☐ |
+| 5 | `install.sh --apply` | `rollout complete` | ☐ |
+| 6 | `install.sh --status` | endpoints present | ☐ |
+| 7 | `/health` | `backend: BOUND` | ☐ |
+| 8 | missing handshake | `451` | ☐ |
+| 9 | wrong token | `401` | ☐ |
+| 10 | valid chat | `200`, `inference_performed: false` | ☐ |
+| 11 | direct `:8791/v1/chat/completions` | `501 not_a_language_model` | ☐ |
+| 12 | Ingress `/fabric` (after F5 + TLS) | `200` | ☐ |
+| 13 | `puabo.trio.3vo` cert served | Merkle secret bound | ☐ |
+
+## Rollback
+
+```bash
+kubectl -n n3xus-activation delete deploy n3xus-fabric-3vo svc n3xus-fabric-3vo cm fabric-src
+# optional: remove the token
+kubectl -n n3xus-activation delete secret fabric-token
+# revert a TLS patch if applied
+kubectl patch ingress puabo-trio-ingress -n default --type='json' -p='[{"op":"remove","path":"/spec/tls"}]'
+```
+`gen-configmap.sh` only writes inside the repo; `git checkout -- k8s/3vo-fabric/fabric-src.yaml` reverts it.
+
+## Do not do (protected / out of scope)
+
+- No blind `kubectl apply` of `puabo-ingress-certmanager.yaml` (legacy ACME, conflicts with Merkle).
+- No Docker/PM2; no ACME/Let's Encrypt; no replacing Q-AXIS/image/WASM/crypto.
+- No Card 7 arming/dispatch, no DSWF-RWA ledger mutation, no v:M3D slot changes without separate owner authorization.
+- No `localhost` as a live endpoint in inventories.
+
+## Known open items (owner host / authorization)
+
+- Live pod and endpoint state — owner host only.
+- Ingress → Service topology (F5) — needs your decision (Step 6).
+- Merkle TLS secret `puabo-trio-tls` issuance — owner Merkle engine.
+- `/opt/n3x/language_policy` (SEALED) and `ADDIN_INVENTORY.json` — not in this repo.
+- `MINIKUBE_HOME` host path — host filesystem.
+
+## Evidence to capture for the record
+
+For each step: command, raw output, timestamp, exit code, and the SHA256 of any
+artifact fetched. Keep them with the existing receipts; do not overwrite
+`RECEIPT.md` history.
